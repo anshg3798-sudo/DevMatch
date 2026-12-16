@@ -2,7 +2,7 @@ import { ArrowRight } from "lucide-react";
 
 const FlowArrow = () => {
   return (
-    <div className="hidden lg:flex items-center justify-center">
+    <div className="hidden xl:flex items-center justify-center">
       <div className="group relative flex items-center justify-center">
 
         {/* Glow behind arrow */}

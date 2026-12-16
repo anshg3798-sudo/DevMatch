@@ -18,7 +18,7 @@ const applyToProject = async (req, res) => {
       projectId
     ).populate(
       "createdBy",
-      "name email"
+      "name"
     );
 
     if (!project) {
@@ -100,6 +100,7 @@ const applyToProject = async (req, res) => {
       compatibility,
     });
   } catch (error) {
+    if(error.code===11000)return res.status(409).json({message:"You have already applied."});
     console.error(
       "Apply to project error:",
       error
@@ -277,7 +278,7 @@ res.status(200).json({
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Could not process the application.",
     });
   }
 };
@@ -303,7 +304,7 @@ const getMyApplications = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Could not process the application.",
     });
   }
 };
@@ -379,7 +380,7 @@ const updateApplicationStatus = async (req, res) => {
     } catch (error) {
         res.status(500).json({
             success: false,
-            message: error.message,
+            message: "Could not process the application.",
         });
     }
 };

@@ -1,6 +1,6 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
-const AuthContext = createContext();
+import {AuthContext} from "./session";
 
 export const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null);
@@ -28,10 +28,12 @@ export const AuthProvider = ({ children }) => {
         }
         window.addEventListener("storage", onStorage);
         window.addEventListener("pageshow", syncSession);
+ window.addEventListener("devmatch:expired",syncSession);
         syncSession();
         return () => {
             window.removeEventListener("storage", onStorage);
             window.removeEventListener("pageshow", syncSession);
+ window.removeEventListener("devmatch:expired",syncSession);
         };
     }, []);
 
@@ -67,6 +69,3 @@ export const AuthProvider = ({ children }) => {
     );
 };
 
-export const useAuth = () => {
-    return useContext(AuthContext);
-};

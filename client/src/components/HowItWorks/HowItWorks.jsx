@@ -6,7 +6,7 @@ import FlowArrow from "./FlowArrow";
 
 const HowItWorks = () => {
   return (
-    <section className="border-t border-zinc-900 bg-zinc-50 py-16 lg:py-20">
+    <section id="how-it-works" className="border-t border-zinc-900 bg-zinc-50 py-16 lg:py-20">
       <div className="mx-auto max-w-7xl px-6">
 
         <SectionHeading
@@ -21,7 +21,7 @@ const HowItWorks = () => {
             grid
             items-center
             gap-8
-            lg:grid-cols-[320px_70px_460px_70px_320px]
+            xl:gap-4 xl:grid-cols-[minmax(0,1fr)_40px_minmax(0,1.35fr)_40px_minmax(0,1fr)]
             lg:justify-center
           "
         >

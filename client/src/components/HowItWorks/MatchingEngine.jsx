@@ -21,7 +21,7 @@ const steps = [
   },
   {
     icon: Sparkles,
-    text: "Generate AI explanation",
+    text: "Generate explanation",
   },
 ];
 
@@ -68,7 +68,7 @@ const MatchingEngine = () => {
 
             <div>
               <h3 className="text-2xl font-bold text-white">
-                AI Matching Engine
+                Matching Engine
               </h3>
 
               <p className="mt-1 text-zinc-400">
@@ -95,7 +95,7 @@ const MatchingEngine = () => {
 
         <div className="space-y-5">
 
-          {steps.map(({ icon: Icon, text }, index) => (
+          {steps.map(({ icon: Icon, text }) => (
             <div
               key={text}
               className="

@@ -40,7 +40,7 @@ function HeroDashboard() {
           <div>
 
             <p className="text-sm text-violet-400">
-              AI Match Preview
+              Match Preview
             </p>
 
             <h2 className="mt-1 text-2xl font-bold">
@@ -51,7 +51,7 @@ function HeroDashboard() {
 
           <div className="rounded-full bg-emerald-500/20 px-3 py-1 text-sm font-medium text-emerald-400">
 
-            ● Live
+            Example
 
           </div>
 
@@ -69,7 +69,7 @@ function HeroDashboard() {
 
           <h3 className="mt-2 text-xl font-semibold">
 
-            AI Resume Analyzer
+            Resume Builder
 
           </h3>
 
@@ -96,7 +96,7 @@ function HeroDashboard() {
 
             <h3 className="text-lg font-semibold">
 
-              Top AI Matches
+              Top Matches
 
             </h3>
 
@@ -126,58 +126,6 @@ function HeroDashboard() {
 
         </div>
 
-        {/* AI Insights */}
-
-        <div className="mt-8 rounded-2xl border border-violet-500/20 bg-violet-500/5 p-5">
-
-          <h3 className="font-semibold">
-
-            🤖 AI Insights
-
-          </h3>
-
-          <div className="mt-4 space-y-3 text-sm text-slate-300">
-
-            <p>
-
-              ✓ Strong React skill alignment
-
-            </p>
-
-            <p>
-
-              ✓ High availability across candidates
-
-            </p>
-
-            <p>
-
-              ✓ Previous experience on similar projects
-
-            </p>
-
-            <p>
-
-              ✓ Communication score above 9/10
-
-            </p>
-
-          </div>
-
-        </div>
-
-        {/* Footer */}
-
-        <button className="mt-8 w-full rounded-xl bg-gradient-to-r from-violet-600 to-cyan-500 py-4 text-lg font-semibold transition duration-300 hover:scale-[1.02]">
-
-          View Full Analysis →
-
-        </button>
-
-      </div>
-
-    </div>
-  );
+        </div></div>);
 }
-
 export default HeroDashboard;

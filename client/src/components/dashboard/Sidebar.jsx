@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 
 import { NavLink, useNavigate } from "react-router-dom";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/session";
 
 const Sidebar = () => {
   const navigate = useNavigate();
@@ -55,10 +55,10 @@ const Sidebar = () => {
   };
 
   return (
-    <aside className="flex h-screen w-64 shrink-0 flex-col border-r border-zinc-800 bg-zinc-950">
+    <aside className="sticky top-0 flex h-screen overflow-y-auto w-14 md:w-64 shrink-0 flex-col border-r border-zinc-800 bg-zinc-950">
       {/* Logo */}
 
-      <div className="border-b border-zinc-800 p-6">
+      <div className="border-b border-zinc-800 p-6 hidden md:block">
         <h1 className="text-2xl font-bold text-white">
           Dev<span className="text-indigo-500">Match</span>
         </h1>
@@ -70,16 +70,16 @@ const Sidebar = () => {
 
       {/* Navigation */}
 
-      <nav className="flex-1 p-4">
+      <nav className="flex-1 p-1 md:p-4">
         {menuItems.map((item) => {
           const Icon = item.icon;
 
           return (
             <NavLink
-              key={item.title}
+              key={item.title} title={item.title}
               to={item.path}
               className={({ isActive }) =>
-                `mb-2 flex items-center gap-3 rounded-xl px-4 py-3 transition-all ${
+                `mb-2 flex items-center gap-3 rounded-xl justify-center md:justify-start md:px-4 py-3 transition-all ${
                   isActive
                     ? "bg-indigo-500/10 text-indigo-400"
                     : "text-zinc-400 hover:bg-zinc-900 hover:text-white"
@@ -88,7 +88,7 @@ const Sidebar = () => {
             >
               <Icon size={20} />
 
-              <span>{item.title}</span>
+              <span className="sr-only md:not-sr-only">{item.title}</span>
             </NavLink>
           );
         })}
@@ -96,14 +96,14 @@ const Sidebar = () => {
 
       {/* Logout */}
 
-      <div className="border-t border-zinc-800 p-4">
+      <div className="border-t border-zinc-800 p-1 md:p-4">
         <button
           onClick={handleLogout}
-          className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-red-400 transition hover:bg-red-500/10"
+          className="flex w-full items-center gap-3 rounded-xl justify-center md:justify-start md:px-4 py-3 text-red-400 transition hover:bg-red-500/10"
         >
           <LogOut size={20} />
 
-          Logout
+          <span className="sr-only md:not-sr-only">Logout</span>
         </button>
       </div>
     </aside>

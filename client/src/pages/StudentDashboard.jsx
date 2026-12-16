@@ -59,7 +59,7 @@ const StudentDashboard = () => {
         ).length;
 
         setStats({
-          projects: projects.length,
+          projects: projects.filter(p=>p.status!=="closed" && !applications.some(a=>(a.project?._id||a.project)===p._id)).length,
           applications: applications.length,
           accepted,
           pending,

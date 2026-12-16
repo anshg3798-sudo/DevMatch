@@ -1,52 +1,56 @@
+const { projectError } = require("../utils/validate");
 // controllers/projectController.js
 
 const Project = require("../models/Project");
 const Application = require("../models/Application");
 const createProject = async (req, res) => {
-    try {
-
-        const {
-            title,
-            description,
-            requiredSkills,
-            experienceRequired,
-            availabilityRequired,
-            communicationRequired,
-             matchingWeights,
-        } = req.body;
-        if (!validateMatchingWeights(matchingWeights)) {
-  return res.status(400).json({
-    success: false,
-    message: "Matching weights must be valid numbers totaling 100%.",
-  });
-}
-        const project = await Project.create({
-            title,
-            description,
-            requiredSkills,
-            experienceRequired,
-            availabilityRequired,
-            communicationRequired,
-             matchingWeights,
-            createdBy: req.user.id
-        });
-
-        res.status(201).json({
-            message: "Project created successfully",
-            project
-        });
-
-    } catch (error) {
-
-        res.status(500).json({
-            message: "Server Error",
-            error: error.message
-        });
-
+  try {
+    const invalid = projectError(req.body, true);
+    if (invalid) return res.status(400).json({ message: invalid });
+    const {
+      title,
+      description,
+      requiredSkills,
+      experienceRequired,
+      availabilityRequired,
+      communicationRequired,
+      matchingWeights,
+    } = req.body;
+    if (!validateMatchingWeights(matchingWeights)) {
+      return res.status(400).json({
+        success: false,
+        message: "Matching weights must be valid numbers totaling 100%.",
+      });
     }
+    const project = await Project.create({
+      title,
+      description,
+      requiredSkills,
+      experienceRequired,
+      availabilityRequired,
+      communicationRequired,
+      matchingWeights,
+      createdBy: req.user.id,
+    });
+
+    res.status(201).json({
+      message: "Project created successfully",
+      project,
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: "Server Error",
+    });
+  }
 };
 const validateMatchingWeights = (weights) => {
-  if (!weights) return true;
+  if (weights === undefined) return true;
+  if (
+    !weights ||
+    typeof weights !== "object" ||
+    Object.keys(weights).length !== 5
+  )
+    return false;
 
   const keys = [
     "skills",
@@ -62,7 +66,7 @@ const validateMatchingWeights = (weights) => {
         typeof weights[key] !== "number" ||
         !Number.isFinite(weights[key]) ||
         weights[key] < 0 ||
-        weights[key] > 100
+        weights[key] > 100,
     )
   ) {
     return false;
@@ -71,167 +75,160 @@ const validateMatchingWeights = (weights) => {
   return keys.reduce((sum, key) => sum + weights[key], 0) === 100;
 };
 const getAllProjects = async (req, res) => {
-    try {
+  try {
+    const projects = await Project.find()
+      .populate("createdBy", "name")
+      .sort({ createdAt: -1 });
 
-        const projects = await Project.find()
-            .populate("createdBy", "name email")
-            .sort({ createdAt: -1 });
-
-        res.status(200).json({
-            success: true,
-            count: projects.length,
-            projects
-        });
-
-    } catch (error) {
-
-        res.status(500).json({
-            success: false,
-            message: "Server Error",
-            error: error.message
-        });
-
-    }
+    res.status(200).json({
+      success: true,
+      count: projects.length,
+      projects,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Server Error",
+    });
+  }
 };
 const getProjectById = async (req, res) => {
-    try {
+  try {
+    const project = await Project.findById(req.params.id).populate(
+      "createdBy",
+      "name",
+    );
 
-        const project = await Project.findById(req.params.id)
-            .populate("createdBy", "name email");
-
-        if (!project) {
-            return res.status(404).json({
-                success: false,
-                message: "Project not found"
-            });
-        }
-
-        res.status(200).json({
-            success: true,
-            project
-        });
-
-    } catch (error) {
-
-        res.status(500).json({
-            success: false,
-            message: "Server Error",
-            error: error.message
-        });
-
+    if (!project) {
+      return res.status(404).json({
+        success: false,
+        message: "Project not found",
+      });
     }
+
+    res.status(200).json({
+      success: true,
+      project,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Server Error",
+    });
+  }
 };
 const updateProject = async (req, res) => {
-    try {
+  try {
+    const project = await Project.findById(req.params.id);
 
-        const project = await Project.findById(req.params.id);
-
-        if (!project) {
-            return res.status(404).json({
-                success: false,
-                message: "Project not found"
-            });
-        }
-
-        if (project.createdBy.toString() !== req.user.id) {
-            return res.status(403).json({
-                success: false,
-                message: "You can update only your own projects."
-            });
-        }
-        if (
-  req.body.matchingWeights &&
-  !validateMatchingWeights(req.body.matchingWeights)
-) {
-  return res.status(400).json({
-    success: false,
-    message: "Matching weights must total 100%.",
-  });
-}
-        const updatedProject = await Project.findByIdAndUpdate(
-            req.params.id,
-            req.body,
-            {
-                new: true,
-                runValidators: true
-            }
-        );
-
-        res.status(200).json({
-            success: true,
-            message: "Project updated successfully",
-            project: updatedProject
-        });
-
-    } catch (error) {
-
-        res.status(500).json({
-            success: false,
-            message: "Server Error",
-            error: error.message
-        });
-
+    if (!project) {
+      return res.status(404).json({
+        success: false,
+        message: "Project not found",
+      });
     }
+
+    if (project.createdBy.toString() !== req.user.id) {
+      return res.status(403).json({
+        success: false,
+        message: "You can update only your own projects.",
+      });
+    }
+    const invalid = projectError(req.body);
+    if (invalid) return res.status(400).json({ message: invalid });
+    if (!validateMatchingWeights(req.body.matchingWeights)) {
+      return res.status(400).json({
+        success: false,
+        message: "Matching weights must total 100%.",
+      });
+    }
+    const updatedProject = await Project.findOneAndUpdate(
+      { _id: req.params.id, createdBy: req.user.id },
+      { $set: req.body },
+      {
+        returnDocument: "after",
+        runValidators: true,
+      },
+    );
+
+    res.status(200).json({
+      success: true,
+      message: "Project updated successfully",
+      project: updatedProject,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Server Error",
+    });
+  }
 };
 const deleteProject = async (req, res) => {
-    try {
+  try {
+    const project = await Project.findById(req.params.id);
 
-        const project = await Project.findById(req.params.id);
-
-        if (!project) {
-            return res.status(404).json({
-                success: false,
-                message: "Project not found"
-            });
-        }
-
-        if (project.createdBy.toString() !== req.user.id) {
-            return res.status(403).json({
-                success: false,
-                message: "You can delete only your own projects."
-            });
-        }
-
-        await Project.findByIdAndDelete(req.params.id);
-
-        res.status(200).json({
-            success: true,
-            message: "Project deleted successfully"
-        });
-
-    } catch (error) {
-
-        res.status(500).json({
-            success: false,
-            message: "Server Error",
-            error: error.message
-        });
-
+    if (!project) {
+      return res.status(404).json({
+        success: false,
+        message: "Project not found",
+      });
     }
+
+    if (project.createdBy.toString() !== req.user.id) {
+      return res.status(403).json({
+        success: false,
+        message: "You can delete only your own projects.",
+      });
+    }
+
+    if (await Application.exists({ project: project._id }))
+      return res
+        .status(409)
+        .json({
+          message:
+            "Projects with applications cannot be deleted. Close applications instead.",
+        });
+    await Project.deleteOne({ _id: project._id, createdBy: req.user.id });
+
+    res.status(200).json({
+      success: true,
+      message: "Project deleted successfully",
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Server Error",
+    });
+  }
 };
 const getMyProjects = async (req, res) => {
-    try {
-        const projects = await Project.find({
-            createdBy: req.user.id
-        })
-            .populate("createdBy", "name email")
-            .sort({ createdAt: -1 });
+  try {
+    const projects = await Project.find({
+      createdBy: req.user.id,
+    })
+      .populate("createdBy", "name")
+      .sort({ createdAt: -1 })
+      .lean();
+    const counts = await Application.aggregate([
+      { $match: { project: { $in: projects.map((p) => p._id) } } },
+      { $group: { _id: "$project", count: { $sum: 1 } } },
+    ]);
+    const map = new Map(counts.map((c) => [String(c._id), c.count]));
+    for (const p of projects) p.applicantCount = map.get(String(p._id)) || 0;
 
-        res.status(200).json({
-            success: true,
-            count: projects.length,
-            projects
-        });
+    res.status(200).json({
+      success: true,
+      count: projects.length,
+      projects,
+    });
+  } catch (error) {
+    console.error("Get My Projects Error:", error);
 
-    } catch (error) {
-        console.error("Get My Projects Error:", error);
-
-        res.status(500).json({
-            success: false,
-            message: "Server Error",
-            error: error.message
-        });
-    }
+    res.status(500).json({
+      success: false,
+      message: "Server Error",
+    });
+  }
 };
 const getRecruiterStats = async (req, res) => {
   try {
@@ -242,9 +239,7 @@ const getRecruiterStats = async (req, res) => {
       createdBy: recruiterId,
     }).select("_id status");
 
-    const projectIds = projects.map(
-      (project) => project._id
-    );
+    const projectIds = projects.map((project) => project._id);
 
     // Total projects
     const totalProjects = projects.length;
@@ -253,9 +248,7 @@ const getRecruiterStats = async (req, res) => {
     // If status exists, anything other than "closed"
     // is considered active.
     const activeProjects = projects.filter(
-      (project) =>
-        !project.status ||
-        project.status.toLowerCase() !== "closed"
+      (project) => !project.status || project.status.toLowerCase() !== "closed",
     ).length;
 
     // Get applications for recruiter's projects
@@ -267,8 +260,7 @@ const getRecruiterStats = async (req, res) => {
 
     // Accepted applications = developers hired
     const developersHired = applications.filter(
-      (application) =>
-        application.status === "Accepted"
+      (application) => application.status === "Accepted",
     ).length;
 
     res.status(200).json({
@@ -283,16 +275,16 @@ const getRecruiterStats = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Could not load recruiter stats.",
     });
   }
 };
 module.exports = {
-    createProject,
-    getAllProjects,
-     getMyProjects,
-    getProjectById,
-    updateProject,
-    deleteProject,
-    getRecruiterStats
+  createProject,
+  getAllProjects,
+  getMyProjects,
+  getProjectById,
+  updateProject,
+  deleteProject,
+  getRecruiterStats,
 };

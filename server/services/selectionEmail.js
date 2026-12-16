@@ -1,3 +1,4 @@
+const mail = require("./mail");
 const Application = require("../models/Application");
 
 const retryDelay = 60 * 1000;
@@ -5,7 +6,7 @@ const retryWindow = 23 * 60 * 60 * 1000;
 let running = false;
 
 async function deliverSelectionEmails() {
-  if (running || !process.env.RESEND_API_KEY || !process.env.SELECTION_EMAIL_FROM) return;
+  if (running || !mail.configured()) return;
   running = true;
 
   try {
@@ -34,24 +35,12 @@ async function deliverSelectionEmails() {
         ? `Thank you for applying to "${email.projectTitle}". The recruiter has decided not to move forward with your application. You can continue browsing and applying to other projects on DevMatch.`
         : `Congratulations! Your application for "${email.projectTitle}" has been accepted. The recruiter will contact you about the next steps.`;
       try {
-        const response = await fetch("https://api.resend.com/emails", {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-            "Content-Type": "application/json",
-            "Idempotency-Key": `devmatch-selection/${application.id}${email.decisionId ? `/${email.decisionId}` : ""}`,
-          },
-          body: JSON.stringify({
-            from: process.env.SELECTION_EMAIL_FROM,
-            to: [email.to],
+        await mail.send({
+            to: email.to,
+            messageId: "<selection-" + application.id + "-" + (email.decisionId || "original") + "@devmatch.local>",
             subject: rejected ? "Your DevMatch application was rejected" : "Your DevMatch application was accepted",
-            // Keep the original payload for queued emails that already have an idempotency key.
-            text: email.decisionId ? message : `Congratulations! Your application for "${email.projectTitle}" was accepted. Sign in to DevMatch to view your application.`,
-          }),
-          redirect: "error",
-          signal: AbortSignal.timeout(10000),
+            text: message,
         });
-        if (!response.ok) throw new Error(`Resend returned HTTP ${response.status}`);
 
         await Application.updateOne({
           _id: application._id,
@@ -60,7 +49,7 @@ async function deliverSelectionEmails() {
           $set: { selectionEmail: { sentAt: new Date() } },
         }, { timestamps: false });
       } catch (error) {
-        console.warn("Selection email attempt failed:", application.id, error.message);
+        console.warn("Selection email attempt failed:", application.id, mail.reason(error));
       }
     }
   } catch (error) {
@@ -71,8 +60,8 @@ async function deliverSelectionEmails() {
 }
 
 function startSelectionEmailWorker() {
-  if (!process.env.RESEND_API_KEY || !process.env.SELECTION_EMAIL_FROM) {
-    console.warn("Selection emails will queue until Resend is configured.");
+  if (!mail.configured()) {
+    console.warn("Selection emails will queue until Gmail SMTP is configured.");
     return;
   }
   void deliverSelectionEmails();

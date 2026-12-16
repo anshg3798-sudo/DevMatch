@@ -11,7 +11,7 @@ const {
 const authMiddleware = require("../middleware/authMiddleware");
 
 const {
-    isRecruiter
+    isRecruiter, isStudent
 } = require("../middleware/roleMiddleware");
 
 router.get("/", getAllProjects);
@@ -22,6 +22,7 @@ router.get(
     isRecruiter,
     getMyProjects
 );
+router.get("/:id/recruiter", authMiddleware, isStudent, require("../services/recruiterProfile").projectRecruiter);
 router.get("/:id", getProjectById);
 router.post(
     "/",

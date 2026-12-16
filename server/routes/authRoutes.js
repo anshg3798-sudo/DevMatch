@@ -7,6 +7,9 @@ const oauth = require("../controllers/oauthController");
 const { isStudent } = require("../middleware/roleMiddleware");
 const { requestReset, resetPassword } = require("../controllers/passwordResetController");
 
+const { sendCode } = require("../services/emailCode");
+router.post("/signup/code", sendCode);
+router.post("/email-change/code", protect, sendCode);
 router.post("/signup", signup);
 
 router.post("/login", login);

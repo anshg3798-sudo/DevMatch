@@ -1,13 +1,11 @@
+import RecruiterButton from "../components/RecruiterButton";
 import { useEffect, useState } from "react";
 
 import {
   ArrowLeft,
   Briefcase,
-  Calendar,
-  User,
   Clock,
   MessageCircle,
-  Award,
   CheckCircle,
   Loader2,
   AlertCircle,
@@ -23,7 +21,7 @@ import StudentDashboardLayout from "../components/dashboard/StudentDashboardLayo
 import { getProjectById } from "../services/projectService";
 
 import {
-  applyToProject,
+  applyToProject,getMyApplications,
 } from "../services/applicationService";
 
 const StudentProjectDetails = () => {
@@ -36,6 +34,7 @@ const StudentProjectDetails = () => {
   const [loading, setLoading] =
     useState(true);
 
+  const [applied,setApplied]=useState(false);
   const [applying, setApplying] =
     useState(false);
 
@@ -45,16 +44,19 @@ const StudentProjectDetails = () => {
   const [success, setSuccess] =
     useState("");
 
-  const fetchProject = async () => {
+  useEffect(() => {
+    let active = true;
+    async function fetchProject() {
     try {
       setLoading(true);
       setError("");
 
-      const data =
-        await getProjectById(id);
+      const [data,mine]=await Promise.all([getProjectById(id),getMyApplications()]);
+ if(active){setApplied(mine.applications.some(a=>(a.project?._id||a.project)===id));setSuccess("")}
 
-      setProject(data.project);
+      if (active) setProject(data.project);
     } catch (error) {
+      if (!active) return;
       console.error(
         "Failed to load project:",
         error
@@ -65,12 +67,11 @@ const StudentProjectDetails = () => {
           "Failed to load project."
       );
     } finally {
-      setLoading(false);
+      if (active) setLoading(false);
     }
-  };
-
-  useEffect(() => {
+    }
     fetchProject();
+    return () => { active = false; };
   }, [id]);
 
   const handleApply = async () => {
@@ -80,6 +81,7 @@ const StudentProjectDetails = () => {
       setSuccess("");
 
       await applyToProject(id);
+      setApplied(true);
 
       setSuccess(
         "Application submitted successfully."
@@ -177,12 +179,12 @@ const StudentProjectDetails = () => {
 
         <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6 md:p-8">
           <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
-            <div className="flex gap-4">
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-400">
+            <div className="flex min-w-0 gap-4">
+              <div className="hidden sm:flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-400">
                 <Briefcase size={26} />
               </div>
 
-              <div>
+              <div className="min-w-0 [overflow-wrap:anywhere]">
                 <p className="text-sm text-indigo-400">
                   Project Opportunity
                 </p>
@@ -198,13 +200,14 @@ const StudentProjectDetails = () => {
                       "Recruiter"}
                   </span>
                 </p>
+                {project.createdBy && <RecruiterButton projectId={project._id} />}
               </div>
             </div>
 
             <button
               onClick={handleApply}
               disabled={
-                applying ||
+                applied || applying ||
                 project.status === "closed"
               }
               className="flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 font-medium text-white hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-50"
@@ -217,7 +220,7 @@ const StudentProjectDetails = () => {
                   />
                   Applying...
                 </>
-              ) : project.status === "closed" ? (
+              ) : applied ? "Already applied" : project.status === "closed" ? (
                 "Project Closed"
               ) : (
                 "Apply Now"
@@ -320,31 +323,7 @@ const StudentProjectDetails = () => {
             </div>
           </div>
 
-          {/* Recruiter */}
 
-          <div className="mt-8 border-t border-zinc-800 pt-8">
-            <h2 className="text-lg font-semibold text-white">
-              Recruiter
-            </h2>
-
-            <div className="mt-4 flex items-center gap-4">
-              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-indigo-500/10 text-indigo-400">
-                <User size={20} />
-              </div>
-
-              <div>
-                <p className="font-medium text-white">
-                  {project.createdBy?.name ||
-                    "Recruiter"}
-                </p>
-
-                <p className="text-sm text-zinc-500">
-                  {project.createdBy?.email ||
-                    "Email unavailable"}
-                </p>
-              </div>
-            </div>
-          </div>
         </div>
       </div>
     </StudentDashboardLayout>

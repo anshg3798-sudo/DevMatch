@@ -1,18 +1,8 @@
-
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import {
-  ArrowLeft,
-  Plus,
-  X,
-  Save,
-  Loader2,
-} from "lucide-react";
+import { ArrowLeft, Plus, X, Save, Loader2 } from "lucide-react";
 
-import {
-  getProjectById,
-  updateProject,
-} from "../services/projectService";
+import { getProjectById, updateProject } from "../services/projectService";
 
 const DEFAULT_WEIGHTS = {
   skills: 40,
@@ -37,14 +27,15 @@ const EditProject = () => {
   const [formData, setFormData] = useState({
     title: "",
     description: "",
+    experienceRequired: 0,
+    availabilityRequired: 0,
+    communicationRequired: 3,
   });
 
   const [skills, setSkills] = useState([]);
   const [skill, setSkill] = useState("");
 
-  const [matchingWeights, setMatchingWeights] = useState(
-    DEFAULT_WEIGHTS
-  );
+  const [matchingWeights, setMatchingWeights] = useState(DEFAULT_WEIGHTS);
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -52,7 +43,7 @@ const EditProject = () => {
 
   const totalWeight = Object.values(matchingWeights).reduce(
     (total, value) => total + Number(value),
-    0
+    0,
   );
 
   const weightsValid = totalWeight === 100;
@@ -70,6 +61,9 @@ const EditProject = () => {
         setFormData({
           title: project.title || "",
           description: project.description || "",
+          experienceRequired: project.experienceRequired ?? 0,
+          availabilityRequired: project.availabilityRequired ?? 0,
+          communicationRequired: project.communicationRequired ?? 3,
         });
 
         setSkills(project.requiredSkills || []);
@@ -80,10 +74,7 @@ const EditProject = () => {
           ...(project.matchingWeights || {}),
         });
       } catch (error) {
-        setError(
-          error.response?.data?.message ||
-            "Failed to load project."
-        );
+        setError(error.response?.data?.message || "Failed to load project.");
       } finally {
         setLoading(false);
       }
@@ -106,7 +97,7 @@ const EditProject = () => {
   const handleWeightChange = (key, value) => {
     const numericValue = Math.min(
       100,
-      Math.max(0, Math.round(Number(value) || 0))
+      Math.max(0, Math.round(Number(value) || 0)),
     );
 
     setMatchingWeights((prev) => ({
@@ -122,8 +113,7 @@ const EditProject = () => {
     if (!trimmedSkill) return;
 
     const alreadyExists = skills.some(
-      (item) =>
-        item.toLowerCase() === trimmedSkill.toLowerCase()
+      (item) => item.toLowerCase() === trimmedSkill.toLowerCase(),
     );
 
     if (alreadyExists) {
@@ -137,9 +127,7 @@ const EditProject = () => {
 
   // Remove skill
   const handleRemoveSkill = (skillToRemove) => {
-    setSkills((prev) =>
-      prev.filter((item) => item !== skillToRemove)
-    );
+    setSkills((prev) => prev.filter((item) => item !== skillToRemove));
   };
 
   // Allow Enter to add skill
@@ -172,7 +160,7 @@ const EditProject = () => {
 
     if (!weightsValid) {
       setError(
-        `Matching weights must total exactly 100%. Current total: ${totalWeight}%.`
+        `Matching weights must total exactly 100%. Current total: ${totalWeight}%.`,
       );
       return;
     }
@@ -184,6 +172,9 @@ const EditProject = () => {
         title: formData.title.trim(),
         description: formData.description.trim(),
         requiredSkills: skills,
+        experienceRequired: Number(formData.experienceRequired),
+        availabilityRequired: Number(formData.availabilityRequired),
+        communicationRequired: Number(formData.communicationRequired),
         matchingWeights: {
           skills: Number(matchingWeights.skills),
           availability: Number(matchingWeights.availability),
@@ -197,10 +188,7 @@ const EditProject = () => {
 
       navigate(`/recruiter/projects/${id}`);
     } catch (error) {
-      setError(
-        error.response?.data?.message ||
-          "Failed to update project."
-      );
+      setError(error.response?.data?.message || "Failed to update project.");
     } finally {
       setSaving(false);
     }
@@ -220,13 +208,10 @@ const EditProject = () => {
   return (
     <div className="min-h-screen bg-zinc-950 text-white p-6 md:p-10">
       <div className="max-w-3xl mx-auto">
-
         {/* Back */}
         <button
           type="button"
-          onClick={() =>
-            navigate(`/recruiter/projects/${id}`)
-          }
+          onClick={() => navigate(`/recruiter/projects/${id}`)}
           className="flex items-center gap-2 text-zinc-400 hover:text-white transition mb-8"
         >
           <ArrowLeft size={18} />
@@ -235,17 +220,13 @@ const EditProject = () => {
 
         {/* Heading */}
         <div className="mb-8">
-          <p className="text-sm text-indigo-400 mb-2">
-            Recruiter Panel
-          </p>
+          <p className="text-sm text-indigo-400 mb-2">Recruiter Panel</p>
 
-          <h1 className="text-3xl font-semibold">
-            Edit Project
-          </h1>
+          <h1 className="text-3xl font-semibold">Edit Project</h1>
 
           <p className="text-zinc-400 mt-2">
-            Update your project information, required skills,
-            and candidate matching preferences.
+            Update your project information, required skills, and candidate
+            matching preferences.
           </p>
         </div>
 
@@ -300,6 +281,28 @@ const EditProject = () => {
             />
           </div>
 
+          <div className="grid gap-4 sm:grid-cols-3">
+            {[
+              ["experienceRequired", "Experience (years)", 0, 100],
+              ["availabilityRequired", "Hours per week", 0, 168],
+              ["communicationRequired", "Communication (1-5)", 1, 5],
+            ].map(([name, label, min, max]) => (
+              <label key={name} className="text-sm text-zinc-300">
+                {label}
+                <input
+                  className="mt-2 block w-full rounded-lg border border-zinc-700 bg-zinc-950 p-3"
+                  required
+                  type="number"
+                  name={name}
+                  min={min}
+                  max={max}
+                  step={name === "experienceRequired" ? "any" : 1}
+                  value={formData[name]}
+                  onChange={handleChange}
+                />
+              </label>
+            ))}
+          </div>
           {/* Skills */}
           <div className="mb-8">
             <label
@@ -361,8 +364,8 @@ const EditProject = () => {
               </h2>
 
               <p className="mt-1 text-sm text-zinc-400">
-                Decide how important each factor should be when
-                calculating candidate compatibility.
+                Decide how important each factor should be when calculating
+                candidate compatibility.
               </p>
             </div>
 
@@ -391,9 +394,7 @@ const EditProject = () => {
                         className="w-20 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-right text-sm text-white outline-none focus:border-indigo-500"
                       />
 
-                      <span className="text-sm text-zinc-400">
-                        %
-                      </span>
+                      <span className="text-sm text-zinc-400">%</span>
                     </div>
                   </div>
 
@@ -403,9 +404,7 @@ const EditProject = () => {
                     max="100"
                     step="1"
                     value={matchingWeights[key]}
-                    onChange={(e) =>
-                      handleWeightChange(key, e.target.value)
-                    }
+                    onChange={(e) => handleWeightChange(key, e.target.value)}
                     className="w-full cursor-pointer accent-indigo-500"
                     aria-label={`${label} matching percentage`}
                   />
@@ -427,9 +426,7 @@ const EditProject = () => {
 
               <span
                 className={`text-xl font-bold ${
-                  weightsValid
-                    ? "text-emerald-400"
-                    : "text-red-400"
+                  weightsValid ? "text-emerald-400" : "text-red-400"
                 }`}
               >
                 {totalWeight}%
@@ -455,9 +452,7 @@ const EditProject = () => {
           <div className="flex flex-col sm:flex-row gap-3">
             <button
               type="button"
-              onClick={() =>
-                navigate(`/recruiter/projects/${id}`)
-              }
+              onClick={() => navigate(`/recruiter/projects/${id}`)}
               className="flex-1 rounded-lg border border-zinc-700 py-3 text-zinc-300 hover:bg-zinc-800 transition"
             >
               Cancel

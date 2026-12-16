@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import MessageBadge from "./MessageBadge";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/session";
 
 const DashboardHeader = () => {
   const { user } = useAuth();
@@ -10,15 +10,15 @@ const DashboardHeader = () => {
   const firstLetter = userName.charAt(0).toUpperCase();
 
   return (
-    <header className="flex items-center justify-between border-b border-zinc-800 bg-zinc-950 px-6 py-5">
+    <header className="flex items-center justify-between border-b border-zinc-800 bg-zinc-950 px-3 sm:px-6 py-5">
       
       {/* Left */}
-      <div>
+      <div className="min-w-0 truncate">
         <p className="text-sm text-zinc-400">
           Welcome back,
         </p>
 
-        <h1 className="mt-1 text-xl font-semibold text-white">
+        <h1 className="mt-1 truncate text-xl font-semibold text-white">
           {userName}
         </h1>
       </div>

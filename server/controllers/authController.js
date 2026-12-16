@@ -1,3 +1,4 @@
+const verification = require("../services/emailCode");
 const User = require("../models/User");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
@@ -24,7 +25,7 @@ const signup = async (req, res) => {
     const email = normalizeEmail(req.body?.email);
 
     // Check required fields
-    if (typeof name !== "string" || !name.trim() || typeof password !== "string" || !password) {
+    if (typeof name !== "string" || !name.trim() || name.trim().length>100 || typeof password !== "string" || !password) {
       return res.status(400).json({
         success: false,
         message: "Please fill all required fields",
@@ -35,6 +36,12 @@ const signup = async (req, res) => {
       return res.status(400).json({ success: false, message: "Enter a valid email address." });
     }
 
+    if (!["student", "recruiter"].includes(role) || password.trim().length < 6 || Buffer.byteLength(password) > 72) {
+      return res.status(400).json({ message: "Select a valid role and use a password of at least 6 characters and at most 72 bytes." });
+    }
+    if (!await verification.consume(email, "signup", req.body.code)) {
+      return res.status(400).json({ message: verification.invalid });
+    }
     // Check existing user
     const existingUser = await User.findOne({ email });
 
@@ -53,6 +60,7 @@ const signup = async (req, res) => {
       name,
       email,
       password: hashedPassword,
+      emailVerifiedAt: new Date(),
       role,
     });
 
@@ -63,7 +71,8 @@ const signup = async (req, res) => {
     });
 
   } catch (error) {
-    console.error(error);
+    if(error.code===11000)return res.status(409).json({message:"Account already exists."});
+    console.error(error.name);
 
     return res.status(500).json({
       success: false,
@@ -89,12 +98,12 @@ const login = async (req, res) => {
     }
 
     // Find user
-    const user = await User.findOne({ email }).select("+passwordVersion");
+    const user = await User.findOne({ email }).select("+passwordVersion +password");
 
     if (!user) {
-      return res.status(400).json({
+      return res.status(401).json({
         success: false,
-        message: "User does not exist",
+        message: "Invalid Credentials",
       });
     }
 
@@ -111,7 +120,8 @@ const login = async (req, res) => {
     return res.json(loginResponse(user));
 
   } catch (error) {
-    console.error(error);
+    if(error.code===11000)return res.status(409).json({message:"Account already exists."});
+    console.error(error.name);
 
     return res.status(500).json({
       success: false,

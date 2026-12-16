@@ -1,158 +1,105 @@
 import { useEffect, useState } from "react";
 import DashboardLayout from "../components/dashboard/DashboardLayout";
-import { useAuth } from "../context/AuthContext";
-import { updateProfile } from "../services/userService";
+import RecruiterCard from "../components/RecruiterCard";
+import EmailCode from "../components/auth/EmailCode";
+import { useAuth } from "../context/session";
+import { getProfile, updateProfile } from "../services/userService";
 
-const Profile = () => {
-  const { user } = useAuth();
+const input = "mt-2 w-full rounded-lg border border-zinc-700 bg-zinc-950 p-3 text-base text-white outline-none focus:border-indigo-400";
+const fields = [
+  ["name", "Full name", 100, "Your name"],
+  ["title", "Role or title", 80, "Project lead"],
+  ["organization", "Organization or college", 100, "Team, company or college"],
+  ["linkedin", "LinkedIn profile", 200, "https://www.linkedin.com/in/your-name"],
+];
 
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-
+function Editor({ initial }) {
+  const { login, token, user } = useAuth();
+  const [view, setView] = useState(initial.studentView);
+  const [draft, setDraft] = useState({ ...initial.recruiterProfile, name: initial.name, email: initial.email });
+  const [original, setOriginal] = useState(initial.email);
+  const [code, setCode] = useState("");
   const [saving, setSaving] = useState(false);
-  const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    if (user) {
-      setName(user.name || "");
-      setEmail(user.email || "");
-    }
-  }, [user]);
-
-  const handleSubmit = async (event) => {
-    event.preventDefault();
-
-    try {
-      setSaving(true);
-      setMessage("");
+  const [saved, setSaved] = useState(false);
+  const changed = draft.email.trim().toLowerCase() !== original;
+  function field(key) {
+    return { value: draft[key] || "", onChange: event => {
+      setDraft({ ...draft, [key]: event.target.value });
+      if (key === "email") setCode("");
+      setSaved(false);
       setError("");
-
-      const data = await updateProfile({
-        name,
-        email,
-      });
-
-      if (data.user) {
-        localStorage.setItem(
-          "user",
-          JSON.stringify(data.user)
-        );
-      }
-
-      setMessage("Profile updated successfully.");
-
-      window.location.reload();
-    } catch (error) {
-      console.error("Failed to update profile:", error);
-
-      setError(
-        error.response?.data?.message ||
-          "Failed to update profile."
-      );
+    }};
+  }
+  async function submit(event) {
+    event.preventDefault();
+    setSaving(true);
+    setError("");
+    setSaved(false);
+    try {
+      const { name, email, ...recruiterProfile } = draft;
+      const { user: updated } = await updateProfile({ name, email, recruiterProfile, code });
+      setDraft({ ...updated.recruiterProfile, name: updated.name, email: updated.email });
+      setView({ ...view, emailVerified: Boolean(updated.emailVerifiedAt) });
+      setOriginal(updated.email);
+      setCode("");
+      login({ ...user, name: updated.name, email: updated.email }, token);
+      setSaved(true);
+    } catch (err) {
+      setError(err.response?.data?.message || "Could not save your changes. Please try again.");
     } finally {
       setSaving(false);
     }
-  };
-
+  }
   return (
-    <DashboardLayout>
-      <div>
-        <h1 className="text-3xl font-bold text-white">
-          Profile
-        </h1>
-
-        <p className="mt-2 text-zinc-400">
-          Manage your recruiter profile.
-        </p>
-
-        <div className="mt-8 max-w-2xl rounded-2xl border border-zinc-800 bg-zinc-900 p-6">
-          <h2 className="text-xl font-semibold text-white">
-            Recruiter Information
-          </h2>
-
-          <form
-            onSubmit={handleSubmit}
-            className="mt-6 space-y-5"
-          >
-            {/* Name */}
-
-            <div>
-              <label className="text-sm text-zinc-400">
-                Name
+    <div className="mx-auto max-w-5xl text-white">
+      <h1 className="text-3xl font-semibold">Recruiter profile</h1>
+      <p className="mt-2 text-sm text-zinc-400">Introduce yourself to students considering your projects.</p>
+      <div className="mt-7 grid items-start gap-6 xl:grid-cols-[1.4fr_1fr]">
+        <form onSubmit={submit}>
+          <fieldset disabled={saving} className="min-w-0 space-y-5 rounded-2xl border border-zinc-800 bg-zinc-900 p-5 sm:p-6">
+            <h2 className="font-semibold">About you</h2>
+            <p className="text-sm text-zinc-400">Only your name is required here. Leave out private contact details.</p>
+            {fields.map(([key,label,limit,placeholder]) => (
+              <label key={key} className="block text-sm text-zinc-300">{label}
+                <input {...field(key)} required={key === "name"} placeholder={placeholder} maxLength={limit} className={input} />
               </label>
-
-              <input
-                type="text"
-                value={name}
-                onChange={(event) =>
-                  setName(event.target.value)
-                }
-                required
-                className="mt-2 w-full rounded-xl border border-zinc-800 bg-zinc-950 px-4 py-3 text-white outline-none transition placeholder:text-zinc-600 focus:border-indigo-500"
-              />
-            </div>
-
-            {/* Email */}
-
-            <div>
-              <label className="text-sm text-zinc-400">
-                Email
+            ))}
+            <label className="block text-sm text-zinc-300">Introduction
+              <textarea {...field("about")} rows={4} maxLength={400} placeholder="What do you build, and how do you work with students?" className={input} />
+              <span className="block text-right text-xs text-zinc-400">{draft.about?.length || 0}/400</span>
+            </label>
+            <div className="border-t border-zinc-800 pt-5">
+              <label className="block text-sm text-zinc-300">Account email (private)
+                <input {...field("email")} required id="verification-email" type="email" className={input} />
               </label>
-
-              <input
-                type="email"
-                value={email}
-                onChange={(event) =>
-                  setEmail(event.target.value)
-                }
-                required
-                className="mt-2 w-full rounded-xl border border-zinc-800 bg-zinc-950 px-4 py-3 text-white outline-none transition placeholder:text-zinc-600 focus:border-indigo-500"
-              />
+              {changed && <EmailCode key={draft.email} change email={draft.email} code={code} setCode={setCode} />}
             </div>
-
-            {/* Role */}
-
-            <div>
-              <p className="text-sm text-zinc-500">
-                Role
-              </p>
-
-              <p className="mt-1 capitalize text-white">
-                {user?.role || "Recruiter"}
-              </p>
-            </div>
-
-            {/* Success */}
-
-            {message && (
-              <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-3 text-sm text-emerald-400">
-                {message}
-              </div>
-            )}
-
-            {/* Error */}
-
-            {error && (
-              <div className="rounded-xl border border-red-500/20 bg-red-500/10 p-3 text-sm text-red-400">
-                {error}
-              </div>
-            )}
-
-            {/* Save */}
-
-            <button
-              type="submit"
-              disabled={saving}
-              className="rounded-xl bg-indigo-600 px-6 py-3 font-medium text-white transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {saving ? "Saving..." : "Save Changes"}
-            </button>
-          </form>
-        </div>
+            {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
+            {saved && <p role="status" className="text-sm text-emerald-300">Profile saved.</p>}
+            <button disabled={saving} className="rounded-lg bg-indigo-600 px-5 py-3 font-medium hover:bg-indigo-500 disabled:opacity-50">{saving ? "Saving..." : "Save changes"}</button>
+          </fieldset>
+        </form>
+        <aside className="min-w-0 rounded-2xl border border-zinc-800 bg-zinc-900 p-6 xl:sticky xl:top-6">
+          <h2 className="mb-6 text-sm font-medium text-zinc-300">Student preview</h2>
+          <RecruiterCard profile={{ ...view, ...draft, emailVerified: !changed && view.emailVerified, linkedin: draft.linkedin?.trim().replace(/^(?:https:\/\/)?(?:www\.)?linkedin\.com\/in\/([a-z0-9_-]+)\/?(?:[?#].*)?$/i,"https://www.linkedin.com/in/$1") }} />
+        </aside>
       </div>
-    </DashboardLayout>
+    </div>
   );
-};
+}
 
-export default Profile;
+export default function Profile() {
+  const [initial, setInitial] = useState(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let active = true;
+    getProfile().then(({ user }) => { if (active) setInitial(user); })
+      .catch(() => { if (active) setFailed(true); });
+    return () => { active = false; };
+  }, []);
+  return <DashboardLayout>
+    {initial ? <Editor initial={initial} /> :
+      <p role="status" className="text-zinc-300">{failed ? "Could not load your profile. Refresh to retry." : "Loading profile..."}</p>}
+  </DashboardLayout>;
+}

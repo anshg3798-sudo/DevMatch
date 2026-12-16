@@ -4,7 +4,6 @@ import {
   Search,
   SlidersHorizontal,
   FolderKanban,
-  User,
   Loader2,
   AlertCircle,
   ArrowRight,
@@ -468,7 +467,7 @@ const StudentProjects = () => {
 
                       <div className="min-w-0">
                         <h2 className="truncate text-lg font-semibold text-white">
-                          {project.title}
+                          {project.title}{project.status==="closed" && <span className="ml-2 text-sm text-zinc-400">Closed</span>}
                         </h2>
 
                         <p className="mt-1 text-xs text-zinc-500">

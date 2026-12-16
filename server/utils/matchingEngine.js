@@ -26,7 +26,7 @@ const normalizeSkill = (skill) => {
     "next.js": "nextjs",
   };
 
-  return aliases[value] || value;
+  return Object.hasOwn(aliases,value) ? aliases[value] : value;
 };
 
 const safeNumber = (value, fallback = 0) => {
@@ -127,7 +127,7 @@ const calculateMatchingScore = ({ developer, project }) => {
   // -------------------------
 
   const projectsCount = safeNumber(
-    developer.projectsCount,
+    Array.isArray(developer.projects) ? developer.projects.length : developer.projectsCount,
     developer.projects?.length || 0
   );
 

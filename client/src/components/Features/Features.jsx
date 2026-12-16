@@ -11,7 +11,7 @@ const Features = () => {
         <SectionHeading
   badge="Features"
   title="Everything You Need to Build the Perfect Team"
-  description="DevMatch combines intelligent matching, customizable priorities, and explainable AI to help students build stronger software teams for every project."
+  description="DevMatch combines intelligent matching, customizable priorities, and clear match scores to help students build stronger software teams for every project."
 />
         <FeatureGrid />
       </div>

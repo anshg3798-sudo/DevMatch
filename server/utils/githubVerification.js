@@ -1,3 +1,4 @@
+const { contributions, fingerprint, language, excluded } = require("./githubContributions");
 const axios = require("axios");
 
 // One shared GitHub API client.
@@ -28,7 +29,7 @@ const parseGithubUrl = (githubUrl) => {
     const url = new URL(githubUrl.trim());
 
     if (
-      url.protocol !== "https:" ||
+      url.protocol !== "https:" || url.username || url.password || url.port ||
       url.hostname.toLowerCase() !== "github.com"
     ) {
       return null;
@@ -527,19 +528,19 @@ const calculateDomainEvidence = ({
   // =================================================
 
   const claimsAI =
-    claimedText.includes("ai") ||
+    /\bai\b/i.test(claimedText) ||
     claimedText.includes("artificial intelligence");
 
   const claimsML =
-    claimedText.includes("ml") ||
+    /\bml\b/i.test(claimedText) ||
     claimedText.includes("machine learning");
 
   const claimsRAG =
-    claimedText.includes("rag") ||
+    /\brag\b/i.test(claimedText) ||
     claimedText.includes("retrieval augmented");
 
   const claimsNLP =
-    claimedText.includes("nlp") ||
+    /\bnlp\b/i.test(claimedText) ||
     claimedText.includes("natural language");
 
   const hasAI =
@@ -1367,30 +1368,11 @@ const verifyGithubProject = async ({
 
   const repository = parseGithubUrl(githubUrl);
 
+  if (!candidateId || !/^\d+$/.test(candidateId)) {
+    return {status:"Not Verified", error:{message:"Connect a GitHub account first."}};
+  }
   if (!repository) {
-    return {
-      status: "Failed",
-      repositoryExists: false,
-      hasReadme: false,
-      hasCode: false,
-      detectedLanguages: [],
-      detectedTechnologies: [],
-      matchedTechnologies: [],
-      missingTechnologies: technologies,
-
-      relevance: {
-        score: 0,
-        status: "Unable to Determine",
-        matchedKeywords: [],
-      },
-
-      authenticity: {
-        score: 0,
-        status: "Unable to Determine",
-      },
-
-      verifiedAt: new Date(),
-    };
+    return {status:"Failed", error:{message:"Enter a repository URL such as https://github.com/owner/project."}};
   }
 
   const { owner, repo } = repository;
@@ -1410,6 +1392,9 @@ const verifyGithubProject = async ({
     );
 
     const repoData = repoResponse.data;
+    if (repoData.private !== false) {
+      return { status: "Unable to Verify", error: { message: "Only public repositories can be checked." } };
+    }
     const repositoryPath = `/repos/${owner}/${repo}`;
     const { data: head } = await githubApi.get(
       `${repositoryPath}/commits/${encodeURIComponent(repoData.default_branch)}`
@@ -1487,7 +1472,7 @@ const verifyGithubProject = async ({
     );
 
     if (treeResponse.data.truncated) throw new Error("GitHub returned an incomplete repository tree.");
-    const tree = treeResponse.data.tree || [];
+    const tree = (treeResponse.data.tree || []).filter(item => !excluded.test(item.path));
 
     const treePaths = tree
       .filter((item) => item.type === "blob")
@@ -1497,33 +1482,8 @@ const verifyGithubProject = async ({
     // 5. CHECK FOR CODE
     // =================================================
 
-    const codeExtensions = [
-      ".js",
-      ".jsx",
-      ".ts",
-      ".tsx",
-      ".py",
-      ".java",
-      ".cpp",
-      ".c",
-      ".html",
-      ".css",
-      ".ipynb",
-    ];
+    const hasCode = tree.some(item => item.type === "blob" && language(item.path));
 
-    const hasCode = tree.some((item) => {
-      if (item.type !== "blob") {
-        return false;
-      }
-
-      const fileName = item.path.toLowerCase();
-
-      return codeExtensions.some((extension) =>
-        fileName.endsWith(extension)
-      );
-    });
-
-    // =================================================
     // 6. DETECT GITHUB LANGUAGES
     // =================================================
 
@@ -1556,10 +1516,10 @@ const verifyGithubProject = async ({
 
     const packageFiles = [];
 
-    for (const packageFile of packageJsonFiles) {
+    for (const packageFile of packageJsonFiles.slice(0, 8)) {
       try {
         const response = await githubApi.get(
-          `/repos/${owner}/${repo}/contents/${packageFile.path}`,
+          `/repos/${owner}/${repo}/contents/${packageFile.path.split("/").map(encodeURIComponent).join("/")}`,
           {
             params: { ref: checkedSha },
             headers: {
@@ -1598,10 +1558,10 @@ const verifyGithubProject = async ({
 
     let pythonDependencyText = "";
 
-    for (const dependencyFile of pythonDependencyFiles) {
+    for (const dependencyFile of pythonDependencyFiles.slice(0, 8)) {
       try {
         const response = await githubApi.get(
-          `/repos/${owner}/${repo}/contents/${dependencyFile.path}`,
+          `/repos/${owner}/${repo}/contents/${dependencyFile.path.split("/").map(encodeURIComponent).join("/")}`,
           {
             params: { ref: checkedSha },
             headers: {
@@ -1673,70 +1633,8 @@ const verifyGithubProject = async ({
     // 12. CANDIDATE OWNERSHIP
     // =================================================
 
-    const repositoryOwner = repoData.owner?.login || owner;
-    const ownerMatches = Boolean(candidateId && String(repoData.owner?.id) === candidateId);
-    let candidateUsername;
-    let commits = [];
-    let pullRequests = [];
-    let contributionCheckIncomplete = false;
-    if (candidateId) {
-      const { data: candidate } = await githubApi.get(`/user/${candidateId}`);
-      candidateUsername = candidate.login;
-      const [commitResult, pullResult] = await Promise.allSettled([
-        repoData.fork ? Promise.resolve({ data: [] }) : githubApi.get(`${repositoryPath}/commits`, {
-          params: { sha: checkedSha, author: candidateUsername, per_page: 20 },
-        }),
-        githubApi.get("/search/issues", {
-          params: {
-            q: `repo:${repoData.full_name} is:pr is:merged author:${candidateUsername}`,
-            sort: "updated", order: "desc", per_page: 5,
-          },
-        }),
-      ]);
-      contributionCheckIncomplete = commitResult.status === "rejected" || pullResult.status === "rejected" ||
-        Boolean(pullResult.value?.data.incomplete_results);
-      commits = (commitResult.value?.data || [])
-        .filter((commit) => String(commit.author?.id) === candidateId && commit.parents?.length === 1)
-        .slice(0, 5)
-        .map((commit) => ({
-          apiPath: `${repositoryPath}/commits/${commit.sha}`,
-          label: commit.commit.message.split("\n")[0].slice(0, 160),
-          date: commit.commit.author?.date,
-          url: `https://github.com/${repoData.full_name}/commit/${commit.sha}`,
-        }));
-      pullRequests = (pullResult.value?.data.items || [])
-        .filter((pr) => String(pr.user?.id) === candidateId && pr.pull_request?.merged_at)
-        .map((pr) => ({
-          apiPath: `${repositoryPath}/pulls/${pr.number}/files`,
-          label: `#${pr.number} ${pr.title}`,
-          date: pr.pull_request.merged_at,
-          url: `https://github.com/${repoData.full_name}/pull/${pr.number}`,
-        }));
-      async function addFileExamples({ apiPath, ...item }) {
-        try {
-          const { data } = await githubApi.get(apiPath, { params: { per_page: 5 } });
-          const files = Array.isArray(data) ? data : data.files || [];
-          return { ...item, files: files.slice(0, 5).map((file) => file.filename) };
-        } catch {
-          return item;
-        }
-      }
-      [commits, pullRequests] = await Promise.all([
-        Promise.all(commits.slice(0, 3).map(addFileExamples)),
-        Promise.all(pullRequests.slice(0, 3).map(addFileExamples)),
-      ]);
-    }
-    const candidateIsContributor = commits.length > 0 || pullRequests.length > 0;
-    if (contributionCheckIncomplete && !candidateIsContributor) {
-      return {
-        status: "Unable to Verify",
-        error: { message: "GitHub returned incomplete contribution data. Try again shortly." },
-      };
-    }
-    const ownershipScore = candidateIsContributor ? (ownerMatches ? 100 : 70) : 0;
-
-// 15. PROJECT RELEVANCE AND EVIDENCE
-// =================================================
+    const evidence = await contributions(githubApi, repoData, checkedSha, candidateId);
+    evidence.sourceFingerprint = fingerprint(tree);
 
 const relevance = calculateProjectRelevance({
   projectName,
@@ -1784,133 +1682,21 @@ const domainEvidence = calculateDomainEvidence({
   treePaths,
 });
 
-const projectEvidenceScore = Math.round(
-  relevance.score * 0.35 +
-  repositoryEvidence.score * 0.35 +
-  sourceStructure.score * 0.30
-);
-
-let projectEvidenceStatus = "Likely Mismatch";
-
-if (projectEvidenceScore >= 75) {
-  projectEvidenceStatus = "Strong Match";
-} else if (projectEvidenceScore >= 50) {
-  projectEvidenceStatus = "Partial Match";
-}
-// =================================================
-// 17. TECHNOLOGY MATCH SCORE
-// =================================================
-
-let technologyScore = 100;
-
-if (technologies.length > 0) {
-  technologyScore = Math.round(
-    (matchedTechnologies.length / technologies.length) * 100
-  );
-}
-
-// =================================================
-// 18. AUTHENTICITY SCORE
-// =================================================
-
-const authenticityScore = Math.round(
-  relevance.score * 0.40 +
-  technologyScore * 0.25 +
-  domainEvidence.score * 0.20 +
-  ownershipScore * 0.15
-);
-
-// =================================================
-// 19. AUTHENTICITY STATUS
-// =================================================
-
-let authenticityStatus = "Likely Mismatch";
-
-if (authenticityScore >= 75) {
-  authenticityStatus = "Strong Match";
-} else if (authenticityScore >= 50) {
-  authenticityStatus = "Partial Match";
-}
-
-// =================================================
-// 20. BASIC VERIFICATION
-// =================================================
-
-const basicVerification =
-  repoData.private === false &&
-  hasReadme &&
-  hasCode &&
-  missingTechnologies.length === 0;
-
-// =================================================
-// 21. FINAL STATUS
-// =================================================
-
-const status =
-  basicVerification && candidateIsContributor && authenticityScore >= 60
-    ? "Verified"
-    : "Failed";
-
-// =================================================
-// 22. RETURN RESULT
-// =================================================
-
+// Repository fit is independent of the author's role in development.
+const technologyScore = technologies.length ? matchedTechnologies.length / technologies.length * 100 : null;
+const factors = [
+  [technologyScore, 35], [relevance.score, 25],
+  [sourceStructure.score, 20], [domainEvidence.score, 20],
+].filter(([value]) => value !== null);
+const score = Math.round(factors.reduce((sum,[value, weight]) => sum + value * weight, 0) /
+  factors.reduce((sum,[,weight]) => sum + weight, 0));
 return {
-  // Existing fields
-  status,
-  repositoryExists: true,
-  hasReadme,
-  hasCode,
-  detectedLanguages,
-  detectedTechnologies,
-  matchedTechnologies,
-  missingTechnologies,
-  contributionEvidence: { connected: Boolean(candidateId), checkedSha, commits, pullRequests, incomplete: contributionCheckIncomplete },
-
-  projectEvidence: {
-    score: projectEvidenceScore,
-    status: projectEvidenceStatus,
-    domains: projectDomains,
-    repositoryEvidence,
-    sourceStructure,
-    relevance,
-  },
-
-  // Project authenticity data
-  authenticity: {
-    score: authenticityScore,
-    status: authenticityStatus,
-
-    ownership: {
-      candidateGithub: candidateUsername,
-      repositoryOwner,
-      ownerMatches,
-      candidateIsContributor,
-      score: ownershipScore,
-    },
-
-    technologyScore,
-    domainEvidence,
-
-    repositoryEvidence: {
-      repositoryExists: true,
-      repositoryName: repoData.name,
-      repositoryDescription: repoData.description || "",
-      repositoryTopics,
-      hasReadme,
-      hasCode,
-      detectedLanguages,
-      detectedTechnologies,
-    },
-
-    claim: {
-      projectName,
-      projectDescription,
-      technologies,
-    },
-  },
-
-  verifiedAt: new Date(),
+  status: "Checked",
+  repositoryExists:true, hasReadme, hasCode, detectedLanguages, detectedTechnologies,
+  matchedTechnologies, missingTechnologies, contributionEvidence:evidence,
+  projectEvidence: { score, domains:projectDomains, relevance, sourceStructure, repositoryEvidence,
+    domainEvidence, technologyScore, partial:packageJsonFiles.length>8 || pythonDependencyFiles.length>8 },
+  verifiedAt:new Date(),
 };
 
 } catch (error) {
@@ -1931,65 +1717,12 @@ return {
     errorCode = "GITHUB_TIMEOUT";
     errorMessage = "GitHub took too long to respond. Try again.";
   } else if (!error.response) {
-    errorCode = "GITHUB_NETWORK_ERROR";
-    errorMessage =
-      "Could not connect to GitHub. Check your internet connection and try again.";
+    errorCode = "GITHUB_INCOMPLETE";
+    errorMessage = "GitHub could not provide enough history to finish this check. Try again later.";
   }
-
-  console.error("GitHub verification error:", {
-    status: httpStatus,
-    code: error.code,
-    message: error.response?.data?.message || error.message,
-  });
-
-  return {
-    status: "Unable to Verify",
-
-    // These values are unknown when GitHub could not be reached.
-    repositoryExists: null,
-    hasReadme: null,
-    hasCode: null,
-
-    detectedLanguages: [],
-    detectedTechnologies: [],
-    matchedTechnologies: [],
-    missingTechnologies: technologies,
-
-    relevance: {
-      score: 0,
-      status: "Unable to Determine",
-      matchedKeywords: [],
-    },
-
-    projectEvidence: {
-      score: 0,
-      status: "Unable to Determine",
-      domains: [],
-      repositoryEvidence: [],
-      sourceStructure: [],
-      relevance: null,
-    },
-
-    authenticity: {
-      score: 0,
-      status: "Unable to Determine",
-    },
-
-    error: {
-      code: errorCode,
-      message: errorMessage,
-      httpStatus: httpStatus || null,
-    },
-
-    verifiedAt: null,
-  };
+  return { status:"Unable to Verify", error:{code:errorCode,message:errorMessage} };
 }
-
 };
-
-// =====================================================
-// 23. EXPORT
-// =====================================================
 
 module.exports = {
   verifyGithubProject,

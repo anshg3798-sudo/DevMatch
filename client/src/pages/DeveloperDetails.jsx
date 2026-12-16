@@ -1,3 +1,5 @@
+import ResumeDownload from "../components/ResumeDownload";
+import GitHubReport from "../components/GitHubReport";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
@@ -9,8 +11,6 @@ import {
   ExternalLink,
   Loader2,
   AlertCircle,
-  CheckCircle2,
-  XCircle,
   FileText,
   Briefcase,
   Clock,
@@ -30,31 +30,18 @@ const DeveloperDetails = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const fetchDeveloper = async () => {
-    try {
-      setLoading(true);
-      setError("");
-
-      const data = await getDeveloperById(id);
-
-      setDeveloper(data.developer);
-    } catch (error) {
-      console.error(
-        "Failed to load developer:",
-        error
-      );
-
-      setError(
-        error.response?.data?.message ||
-          "Failed to load developer profile."
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    fetchDeveloper();
+    let active = true;
+    getDeveloperById(id).then(data => {
+      if (!active) return;
+      setDeveloper(data.developer);
+      setError("");
+    }).catch(error => {
+      if (active) setError(error.response?.data?.message || "Failed to load developer profile.");
+    }).finally(() => {
+      if (active) setLoading(false);
+    });
+    return () => { active = false; };
   }, [id]);
 
   // -----------------------------
@@ -160,10 +147,10 @@ const DeveloperDetails = () => {
               {developer.name}
             </h1>
 
-            <div className="mt-2 flex items-center gap-2 text-zinc-400">
+            {developer.email&&<div className="mt-2 flex items-center gap-2 text-zinc-400">
               <Mail size={17} />
               <span>{developer.email}</span>
-            </div>
+            </div>}
 
             <div className="mt-3">
               <span className="rounded-lg bg-indigo-500/10 px-3 py-1.5 text-xs font-medium text-indigo-400">
@@ -370,15 +357,7 @@ const DeveloperDetails = () => {
             </div>
 
 
-            <a
-              href={developer.resumeUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-500"
-            >
-              <FileText size={17} />
-              View Resume
-            </a>
+            <ResumeDownload studentId={developer._id} />
 
           </div>
 
@@ -416,7 +395,7 @@ const DeveloperDetails = () => {
 
         <div className="mt-6 flex flex-wrap gap-3">
 
-          {developer.github && (
+          {(/^https:\/\/github\.com\//i.test(developer.github)) && (
 
             <a
               href={developer.github}
@@ -425,12 +404,12 @@ const DeveloperDetails = () => {
               className="flex items-center gap-2 rounded-lg bg-zinc-800 px-4 py-2.5 text-sm text-zinc-300 transition hover:bg-zinc-700 hover:text-white"
             >
               <ExternalLink size={17} />
-              GitHub
+              GitHub link (self-reported)
             </a>
 
           )}
 
-          {developer.leetcode && (
+          {/^https:\/\/(www\.)?leetcode\.com\//i.test(developer.leetcode) && (
 
             <a
               href={developer.leetcode}
@@ -512,17 +491,6 @@ const DeveloperDetails = () => {
             {developer.projects.map(
               (project, index) => {
 
-                const verification =
-                  project.verification;
-
-                const isVerified =
-                  verification?.status ===
-                  "Verified";
-
-                const isFailed =
-                  verification?.status ===
-                  "Failed";
-
                 return (
 
                   <div
@@ -555,47 +523,7 @@ const DeveloperDetails = () => {
                       </div>
 
 
-                      {/* Verification Badge */}
-
-                      {verification?.status && (
-
-                        <div>
-
-                          {isVerified && (
-
-                            <span className="inline-flex items-center gap-2 rounded-lg border border-emerald-500/20 bg-emerald-500/10 px-3 py-2 text-xs font-medium text-emerald-400">
-
-                              <CheckCircle2
-                                size={15}
-                              />
-
-                              GitHub Verified
-
-                            </span>
-
-                          )}
-
-
-                          {isFailed && (
-
-                            <span className="inline-flex items-center gap-2 rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2 text-xs font-medium text-red-400">
-
-                              <XCircle
-                                size={15}
-                              />
-
-                              Verification Failed
-
-                            </span>
-
-                          )}
-
-                        </div>
-
-                      )}
-
                     </div>
-
 
                     {/* Technologies */}
 
@@ -635,7 +563,7 @@ const DeveloperDetails = () => {
 
                     {/* GitHub Repository */}
 
-                    {project.githubUrl && (
+                    {(/^https:\/\/github\.com\//i.test(project.githubUrl)) && (
 
                       <div className="mt-6">
 
@@ -660,282 +588,7 @@ const DeveloperDetails = () => {
 
 
                     {/* ================================= */}
-                    {/* GITHUB VERIFICATION DETAILS */}
-                    {/* ================================= */}
-
-                    {verification && (
-
-                      <div className="mt-6 border-t border-zinc-800 pt-6">
-
-                        <div className="flex items-center gap-2">
-
-                          <ExternalLink
-                            size={18}
-                            className="text-zinc-400"
-                          />
-
-                          <h4 className="font-semibold text-white">
-                            GitHub Verification
-                          </h4>
-
-                        </div>
-
-
-                        {/* Verification checks */}
-
-                        <div className="mt-5 grid gap-3 sm:grid-cols-3">
-
-                          {/* Repository */}
-
-                          <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4">
-
-                            <p className="text-xs text-zinc-500">
-                              Repository
-                            </p>
-
-                            <div className="mt-2 flex items-center gap-2">
-
-                              {verification.repositoryExists ? (
-
-                                <CheckCircle2
-                                  size={17}
-                                  className="text-emerald-400"
-                                />
-
-                              ) : (
-
-                                <XCircle
-                                  size={17}
-                                  className="text-red-400"
-                                />
-
-                              )}
-
-                              <span className="text-sm text-zinc-300">
-                                {verification.repositoryExists
-                                  ? "Exists"
-                                  : "Not Found"}
-                              </span>
-
-                            </div>
-
-                          </div>
-
-
-                          {/* README */}
-
-                          <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4">
-
-                            <p className="text-xs text-zinc-500">
-                              README
-                            </p>
-
-                            <div className="mt-2 flex items-center gap-2">
-
-                              {verification.hasReadme ? (
-
-                                <CheckCircle2
-                                  size={17}
-                                  className="text-emerald-400"
-                                />
-
-                              ) : (
-
-                                <XCircle
-                                  size={17}
-                                  className="text-red-400"
-                                />
-
-                              )}
-
-                              <span className="text-sm text-zinc-300">
-                                {verification.hasReadme
-                                  ? "Available"
-                                  : "Missing"}
-                              </span>
-
-                            </div>
-
-                          </div>
-
-
-                          {/* Code */}
-
-                          <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4">
-
-                            <p className="text-xs text-zinc-500">
-                              Source Code
-                            </p>
-
-                            <div className="mt-2 flex items-center gap-2">
-
-                              {verification.hasCode ? (
-
-                                <CheckCircle2
-                                  size={17}
-                                  className="text-emerald-400"
-                                />
-
-                              ) : (
-
-                                <XCircle
-                                  size={17}
-                                  className="text-red-400"
-                                />
-
-                              )}
-
-                              <span className="text-sm text-zinc-300">
-                                {verification.hasCode
-                                  ? "Detected"
-                                  : "Not Detected"}
-                              </span>
-
-                            </div>
-
-                          </div>
-
-                        </div>
-
-
-                        {/* Detected Languages */}
-
-                        {verification
-                          .detectedLanguages
-                          ?.length > 0 && (
-
-                          <div className="mt-6">
-
-                            <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">
-                              Detected Languages
-                            </p>
-
-                            <div className="mt-3 flex flex-wrap gap-2">
-
-                              {verification.detectedLanguages.map(
-                                (
-                                  language,
-                                  languageIndex
-                                ) => (
-
-                                  <span
-                                    key={`${language}-${languageIndex}`}
-                                    className="rounded-lg bg-zinc-800 px-3 py-1.5 text-xs text-zinc-300"
-                                  >
-                                    {language}
-                                  </span>
-
-                                )
-                              )}
-
-                            </div>
-
-                          </div>
-
-                        )}
-
-
-                        {/* Matched Technologies */}
-
-                        {verification
-                          .matchedTechnologies
-                          ?.length > 0 && (
-
-                          <div className="mt-6">
-
-                            <p className="text-xs font-medium uppercase tracking-wide text-emerald-500">
-                              Matched Technologies
-                            </p>
-
-                            <div className="mt-3 flex flex-wrap gap-2">
-
-                              {verification.matchedTechnologies.map(
-                                (
-                                  technology,
-                                  technologyIndex
-                                ) => (
-
-                                  <span
-                                    key={`${technology}-${technologyIndex}`}
-                                    className="rounded-lg border border-emerald-500/20 bg-emerald-500/10 px-3 py-1.5 text-xs text-emerald-400"
-                                  >
-                                    {technology}
-                                  </span>
-
-                                )
-                              )}
-
-                            </div>
-
-                          </div>
-
-                        )}
-
-
-                        {/* Missing Technologies */}
-
-                        {verification
-                          .missingTechnologies
-                          ?.length > 0 && (
-
-                          <div className="mt-6">
-
-                            <p className="text-xs font-medium uppercase tracking-wide text-red-500">
-                              Missing Technologies
-                            </p>
-
-                            <div className="mt-3 flex flex-wrap gap-2">
-
-                              {verification.missingTechnologies.map(
-                                (
-                                  technology,
-                                  technologyIndex
-                                ) => (
-
-                                  <span
-                                    key={`${technology}-${technologyIndex}`}
-                                    className="rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-1.5 text-xs text-red-400"
-                                  >
-                                    {technology}
-                                  </span>
-
-                                )
-                              )}
-
-                            </div>
-
-                          </div>
-
-                        )}
-
-
-                        {/* Verified Date */}
-
-                        {verification.verifiedAt && (
-
-                          <p className="mt-6 text-xs text-zinc-600">
-
-                            Verified on{" "}
-
-                            {new Date(
-                              verification.verifiedAt
-                            ).toLocaleDateString(
-                              "en-IN",
-                              {
-                                day: "numeric",
-                                month: "short",
-                                year: "numeric",
-                              }
-                            )}
-
-                          </p>
-
-                        )}
-
-                      </div>
-
-                    )}
-
+                    <GitHubReport project={project} />
                   </div>
 
                 );

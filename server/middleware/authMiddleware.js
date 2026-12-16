@@ -18,9 +18,9 @@ const protect = async (req, res, next) => {
     const token = authHeader.split(" ")[1];
 
     // Verify token
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    const user = await User.findById(decoded.id).select("passwordVersion");
-    if (!user || user.passwordVersion !== decoded.passwordVersion) {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET,{algorithms:["HS256"]});
+    const user = await User.findById(decoded.id).select("role +passwordVersion");
+    if (!user || user.role !== decoded.role || user.passwordVersion !== decoded.passwordVersion) {
       return res.status(401).json({ success: false, message: "Invalid or expired token" });
     }
 
@@ -31,6 +31,7 @@ const protect = async (req, res, next) => {
     next();
 
   } catch (error) {
+    if(!(error instanceof jwt.JsonWebTokenError))return next(error);
     return res.status(401).json({
       success: false,
       message: "Invalid or expired token",

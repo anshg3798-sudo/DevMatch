@@ -4,7 +4,7 @@ import { loginDestination } from "./loginDestination";
 import PasswordInput from "./PasswordInput";
 
 import { loginUser } from "../../services/authService";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/session";
 const LoginForm = () => {
     const navigate = useNavigate();
     const { state } = useLocation();

@@ -1,3 +1,5 @@
+import ResumeDownload from "../components/ResumeDownload";
+import GitHubReport from "../components/GitHubReport";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 
@@ -182,14 +184,7 @@ const ApplicantReview = () => {
   communication: 15,
   projects: 10,
 };
-  /*
-   * Depending on how you store GitHub verification,
-   * it can come from either:
-   *
-   * application.githubVerification
-   * OR
-   * student.githubVerification
-   */
+
 
   const studentProjects = Array.isArray(student.projects)
   ? student.projects
@@ -517,18 +512,7 @@ const githubProjects = studentProjects.filter(
           <div className="mt-5">
 
             {student.resumeUrl ? (
-              <a
-                href={student.resumeUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-lg bg-zinc-800 px-4 py-3 text-sm text-zinc-300 transition hover:bg-zinc-700 hover:text-white"
-              >
-                <FileText size={18} />
-
-                View Resume
-
-                <ExternalLink size={15} />
-              </a>
+              <ResumeDownload studentId={student._id} />
             ) : (
               <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-4">
                 <p className="text-sm text-zinc-500">
@@ -554,27 +538,13 @@ const githubProjects = studentProjects.filter(
 
     <div>
       <h2 className="text-xl font-semibold text-white">
-        GitHub Project Verification
+        GitHub contributions
       </h2>
       <p className="text-sm text-zinc-500">
-        Repository analysis, detected technologies and project evidence.
+        Review the changes associated with each connected account.
       </p>
     </div>
   </div>
-
-  {/* GitHub Profile */}
-  {student.github && (
-    <a
-      href={student.github}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="mt-5 inline-flex items-center gap-2 rounded-lg bg-zinc-800 px-4 py-3 text-sm text-zinc-300 transition hover:bg-zinc-700 hover:text-white"
-    >
-      <ExternalLink size={17} />
-      Open GitHub Profile
-      <ExternalLink size={14} />
-    </a>
-  )}
 
   {/* Candidate Projects */}
   <div className="mt-6 space-y-5">
@@ -608,7 +578,7 @@ const githubProjects = studentProjects.filter(
 
           <div className="mt-5 flex flex-wrap gap-3">
 
-            {student.github && (
+            {(/^https:\/\/github\.com\//i.test(student.github)) && (
               <a
                 href={student.github}
                 target="_blank"
@@ -617,13 +587,13 @@ const githubProjects = studentProjects.filter(
               >
                 <ExternalLink size={18} />
 
-                GitHub
+                GitHub link (self-reported)
 
                 <ExternalLink size={15} />
               </a>
             )}
 
-            {student.leetcode && (
+            {/^https:\/\/(www\.)?leetcode\.com\//i.test(student.leetcode) && (
               <a
                 href={student.leetcode}
                 target="_blank"
@@ -744,348 +714,15 @@ const githubProjects = studentProjects.filter(
 // GITHUB PROJECT VERIFICATION CARD
 // =========================================================
 
-const GitHubProjectVerification = ({ project }) => {
-  const verification = project?.verification || null;
-
-  const evidence = verification?.projectEvidence || {};
-  const authenticity = verification?.authenticity || {};
-  const ownership = authenticity?.ownership || {};
-  const contributions = verification?.contributionEvidence;
-  const examples = [
-    ...(contributions?.pullRequests || []).map((item) => ({ ...item, kind: "Merged pull request" })),
-    ...(contributions?.commits || []).map((item) => ({ ...item, kind: "Commit" })),
-  ];
-
-  const renderCheck = (label, value) => (
-    <div className="flex items-center justify-between gap-3 rounded-lg border border-zinc-800 bg-zinc-900 p-4">
-      <span className="text-sm text-zinc-400">{label}</span>
-
-      {value === true ? (
-        <span className="flex items-center gap-2 text-sm text-emerald-400">
-          <CheckCircle size={16} />
-          Passed
-        </span>
-      ) : value === false ? (
-        <span className="flex items-center gap-2 text-sm text-red-400">
-          <XCircle size={16} />
-          Not found
-        </span>
-      ) : (
-        <span className="text-sm text-zinc-500">Unknown</span>
-      )}
-    </div>
-  );
-
-  const renderList = (title, items, colorClass) => (
-    <div>
-      <p className="mb-3 text-sm font-medium text-zinc-400">
-        {title}
-      </p>
-
-      {Array.isArray(items) && items.length > 0 ? (
-        <div className="flex flex-wrap gap-2">
-          {items.map((item, index) => (
-            <span
-              key={`${item}-${index}`}
-              className={`rounded-lg px-3 py-2 text-xs ${colorClass}`}
-            >
-              {item}
-            </span>
-          ))}
-        </div>
-      ) : (
-        <p className="text-sm text-zinc-600">None found.</p>
-      )}
-    </div>
-  );
-
-  const status = verification?.status || "Not Verified";
-
-  const statusStyle =
-    status === "Verified"
-      ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
-      : status === "Failed"
-      ? "bg-red-500/10 text-red-400 border-red-500/20"
-      : status === "Unable to Verify"
-      ? "bg-amber-500/10 text-amber-400 border-amber-500/20"
-      : "bg-zinc-500/10 text-zinc-400 border-zinc-500/20";
-
-  return (
-    <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-5">
-      {/* Project Header */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
-        <div>
-          <h3 className="text-lg font-semibold text-white">
-            {project.name || "Untitled Project"}
-          </h3>
-
-          {project.description && (
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-400">
-              {project.description}
-            </p>
-          )}
-        </div>
-
-        <span
-          className={`w-fit rounded-full border px-3 py-1.5 text-xs font-semibold ${statusStyle}`}
-        >
-          {status === "Verified" && !contributions ? "Recheck required" : status}
-        </span>
-      </div>
-
-      <section className="mt-4 rounded-xl border border-zinc-800 bg-zinc-900 p-4">
-        <h4 className="font-semibold text-white">GitHub contribution evidence</h4>
-        <dl className="mt-3 grid gap-2 text-sm text-zinc-300">
-          <div> <dt className="inline font-medium text-white">Account</dt>{" · "}
-            <dd className="inline">{contributions?.connected ? `Connected${ownership.candidateGithub ? ` as @${ownership.candidateGithub}` : ""}` : contributions ? "Connection needed" : "Recheck required"}</dd>
-          </div>
-          <div> <dt className="inline font-medium text-white">Contributions</dt>{" · "}
-            <dd className="inline">{examples.length > 0 ? `${examples.length} examples found` : contributions?.incomplete ? "Check incomplete" : contributions?.connected ? "None found in this check" : "Awaiting verification"}</dd>
-          </div>
-          <div> <dt className="inline font-medium text-white">Project evidence</dt>{" · "}
-            <dd className="inline">{contributions ? evidence.status || "Unavailable" : "Recheck required"}</dd>
-          </div>
-        </dl>
-        {contributions?.checkedSha && <p className="mt-2 text-xs text-zinc-400">Repository snapshot <code>{contributions.checkedSha.slice(0, 12)}</code>{verification.verifiedAt && ` · Checked ${new Date(verification.verifiedAt).toLocaleDateString()}`}</p>}
-        {examples.length > 0 && <ul className="mt-3 space-y-3">
-          {examples.map(({ url, label, kind, date, files }) => (
-            <li key={url} className="border-t border-zinc-800 pt-2">
-              <p className="text-xs text-zinc-400">{kind}{date && ` · ${new Date(date).toLocaleDateString()}`}</p>
-              <a href={url} target="_blank" rel="noreferrer" className="break-words text-sm text-indigo-300 hover:underline">{label}</a>
-              {files?.length > 0 && <p className="mt-1 break-all text-xs text-zinc-400">{files.join(" · ")}</p>}
-            </li>
-          ))}
-        </ul>}
-      </section>
-
-      {/* Repository Link */}
-      {project.githubUrl && (
-        <a
-          href={project.githubUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-4 inline-flex items-center gap-2 rounded-lg bg-zinc-800 px-4 py-2.5 text-sm text-zinc-300 transition hover:bg-zinc-700 hover:text-white"
-        >
-          <ExternalLink size={16} />
-          Open Repository
-        </a>
-      )}
-
-      {/* Claimed Technologies */}
-      {project.technologies?.length > 0 && (
-        <div className="mt-5">
-          {renderList(
-            "Technologies claimed by candidate",
-            project.technologies,
-            "bg-zinc-800 text-zinc-300"
-          )}
-        </div>
-      )}
-
-      {!verification ? (
-        <div className="mt-5 rounded-lg border border-amber-500/20 bg-amber-500/5 p-4">
-          <p className="text-sm font-medium text-amber-400">
-            Verification not performed
-          </p>
-          <p className="mt-1 text-sm text-zinc-400">
-            This project has a GitHub repository, but no verification
-            report has been saved yet.
-          </p>
-        </div>
-      ) : (
-        <>
-          {/* Verification Error */}
-          {verification.error?.message && (
-            <div className="mt-5 rounded-lg border border-amber-500/20 bg-amber-500/5 p-4">
-              <p className="text-sm font-medium text-amber-400">
-                Verification issue
-              </p>
-              <p className="mt-1 text-sm text-zinc-400">
-                {verification.error.message}
-              </p>
-            </div>
-          )}
-
-          {/* Basic Checks */}
-          <div className="mt-6">
-            <h4 className="mb-3 font-medium text-white">
-              Repository Checks
-            </h4>
-
-            <div className="grid gap-3 md:grid-cols-3">
-              {renderCheck(
-                "Repository exists",
-                verification.repositoryExists
-              )}
-
-              {renderCheck(
-                "README found",
-                verification.hasReadme
-              )}
-
-              {renderCheck(
-                "Code found",
-                verification.hasCode
-              )}
-            </div>
-          </div>
-
-          {/* Scores */}
-          {(typeof authenticity.score === "number" ||
-            typeof evidence.score === "number" ||
-            typeof authenticity.technologyScore === "number") && (
-            <div className="mt-6">
-              <h4 className="mb-3 font-medium text-white">
-                Verification Scores
-              </h4>
-
-              <div className="grid gap-3 sm:grid-cols-3">
-                {[
-                  {
-                    label: "Authenticity",
-                    value: authenticity.score,
-                  },
-                  {
-                    label: "Project Evidence",
-                    value: evidence.score,
-                  },
-                  {
-                    label: "Technology Match",
-                    value: authenticity.technologyScore,
-                  },
-                ]
-                  .filter((item) => typeof item.value === "number")
-                  .map((item) => (
-                    <div
-                      key={item.label}
-                      className="rounded-lg border border-zinc-800 bg-zinc-900 p-4"
-                    >
-                      <p className="text-xs text-zinc-500">
-                        {item.label}
-                      </p>
-                      <p className="mt-2 text-2xl font-bold text-white">
-                        {Math.round(item.value)}%
-                      </p>
-                    </div>
-                  ))}
-              </div>
-            </div>
-          )}
-
-          {/* Technology Details */}
-          <div className="mt-6 grid gap-6 md:grid-cols-2">
-            {renderList(
-              "Detected Languages",
-              verification.detectedLanguages,
-              "bg-indigo-500/10 text-indigo-400"
-            )}
-
-            {renderList(
-              "Detected Technologies",
-              verification.detectedTechnologies,
-              "bg-indigo-500/10 text-indigo-400"
-            )}
-
-            {renderList(
-              "Matched Technologies",
-              verification.matchedTechnologies,
-              "bg-emerald-500/10 text-emerald-400"
-            )}
-
-            {renderList(
-              "Missing Technologies",
-              verification.missingTechnologies,
-              "bg-red-500/10 text-red-400"
-            )}
-          </div>
-
-          {/* Project Evidence */}
-          {evidence.domains?.length > 0 && (
-            <div className="mt-6">
-              {renderList(
-                "Detected Project Domains",
-                evidence.domains,
-                "bg-violet-500/10 text-violet-400"
-              )}
-            </div>
-          )}
-
-          {authenticity.domainEvidence && (
-            <div className="mt-6 rounded-lg border border-zinc-800 bg-zinc-900 p-4">
-              <h4 className="mb-3 font-medium text-white">
-                Domain Evidence
-              </h4>
-              <pre className="overflow-x-auto whitespace-pre-wrap text-xs text-zinc-400">
-                {JSON.stringify(authenticity.domainEvidence, null, 2)}
-              </pre>
-            </div>
-          )}
-
-          {/* Ownership Evidence */}
-          {contributions?.connected && authenticity.ownership && (
-            <div className="mt-6 rounded-lg border border-zinc-800 bg-zinc-900 p-4">
-              <h4 className="mb-4 font-medium text-white">
-                Repository Ownership Evidence
-              </h4>
-
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <p className="text-xs text-zinc-500">
-                    Candidate GitHub
-                  </p>
-                  <p className="mt-1 text-sm text-zinc-300">
-                    {ownership.candidateGithub || "Not available"}
-                  </p>
-                </div>
-
-                <div>
-                  <p className="text-xs text-zinc-500">
-                    Repository Owner
-                  </p>
-                  <p className="mt-1 text-sm text-zinc-300">
-                    {ownership.repositoryOwner || "Not available"}
-                  </p>
-                </div>
-
-                {renderCheck(
-                  "Connected account owns repository",
-                  ownership.ownerMatches
-                )}
-
-                {renderCheck(
-                  "Candidate is a contributor",
-                  ownership.candidateIsContributor
-                )}
-              </div>
-
-              <p className="mt-4 text-xs leading-5 text-zinc-500">
-                These checks provide public repository ownership
-                evidence. They do not independently prove account
-                control or code authorship.
-              </p>
-            </div>
-          )}
-
-          {/* Verification Time */}
-          <div className="mt-6 border-t border-zinc-800 pt-4">
-            <p className="text-xs text-zinc-500">
-              Verification time
-            </p>
-            <p className="mt-1 text-sm text-zinc-300">
-              {verification.verifiedAt
-                ? new Date(verification.verifiedAt).toLocaleString()
-                : "Not available"}
-            </p>
-          </div>
-        </>
-      )}
-    </div>
-  );
-};
-
-// =========================================================
-// SCORE CARD
-// =========================================================
+function GitHubProjectVerification({ project }) {
+  return <article className="rounded-xl border border-zinc-800 bg-zinc-950 p-5">
+    <h3 className="text-lg font-semibold text-white">{project.name || "Untitled project"}</h3>
+    {project.description && <p className="mt-2 text-sm text-zinc-400">{project.description}</p>}
+    {project.technologies?.length > 0 && <p className="mt-2 text-sm text-zinc-400">{project.technologies.join(", ")}</p>}
+    {/^https:\/\/github\.com\//i.test(project.githubUrl) && <a className="mt-3 inline-block text-sm text-indigo-300 hover:underline" href={project.githubUrl} target="_blank" rel="noreferrer">View repository</a>}
+    <GitHubReport project={project} />
+  </article>;
+}
 
 const ScoreCard = ({
   title,
@@ -1106,43 +743,6 @@ const ScoreCard = ({
       <p className="mt-1 text-xs text-zinc-600">
         Weight: {weight}
       </p>
-
-    </div>
-  );
-};
-
-// =========================================================
-// VERIFICATION ITEM
-// =========================================================
-
-const VerificationItem = ({
-  label,
-  value,
-}) => {
-  return (
-    <div className="flex items-center justify-between rounded-lg border border-zinc-800 bg-zinc-900 p-4">
-
-      <span className="text-sm text-zinc-400">
-        {label}
-      </span>
-
-      {value ? (
-        <div className="flex items-center gap-2 text-emerald-400">
-          <CheckCircle size={17} />
-
-          <span className="text-sm">
-            Passed
-          </span>
-        </div>
-      ) : (
-        <div className="flex items-center gap-2 text-red-400">
-          <XCircle size={17} />
-
-          <span className="text-sm">
-            Failed
-          </span>
-        </div>
-      )}
 
     </div>
   );

@@ -1,9 +1,11 @@
+import EmailCode from "../components/auth/EmailCode";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import AuthLayout from "../components/auth/AuthLayout";
 import PasswordInput from "../components/auth/PasswordInput";
 import { signupUser } from "../services/authService";
 const Signup = () => {
+  const [code, setCode] = useState("");
     const navigate = useNavigate();
 
     const [formData, setFormData] = useState({
@@ -16,6 +18,7 @@ const Signup = () => {
 const [error, setError] = useState("");
 const [success, setSuccess] = useState("");
     const handleChange = (e) => {
+        if (e.target.name === "email") { setCode(""); setError(""); }
         setFormData({
             ...formData,
             [e.target.name]: e.target.value,
@@ -53,9 +56,7 @@ if (
     setError("");
 
     try {
-        const data = await signupUser(formData);
-
-        console.log(data);
+        await signupUser({ ...formData, code });
 
       setSuccess("Account created successfully!");
 
@@ -111,18 +112,19 @@ if (
                         </label>
 
                         <input
-                            type="email"
+                            type="email" id="verification-email" required
                             name="email"
                             value={formData.email}
                             onChange={handleChange}
-                            placeholder="john@gmail.com"
+                            placeholder="you@example.com"
                             className="w-full rounded-lg border border-zinc-700 bg-zinc-950 p-3 text-white outline-none focus:border-indigo-500"
                         />
+                        <EmailCode key={formData.email} email={formData.email} code={code} setCode={setCode} />
                     </div>
 
                     <div>
                         <label htmlFor="signup-password" className="mb-2 block text-sm text-zinc-300">
-                            Password
+                            Create a DevMatch password
                         </label>
 
                         <PasswordInput
@@ -131,7 +133,7 @@ if (
                             name="password"
                             value={formData.password}
                             onChange={handleChange}
-                            placeholder="********"
+                            placeholder="Use a new password, not your email password"
                             className="w-full rounded-lg border border-zinc-700 bg-zinc-950 p-3 text-white outline-none focus:border-indigo-500"
                         />
                     </div>
@@ -156,13 +158,7 @@ if (
                             </option>
                         </select>
                     </div>
-                    {
-    error && (
-        <p className="text-sm text-red-500">
-            {error}
-        </p>
-    )
-}
+                    
 {error && (
     <p className="rounded-md bg-red-500/10 border border-red-500/20 p-3 text-sm text-red-400">
         {error}

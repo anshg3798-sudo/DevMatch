@@ -182,7 +182,7 @@ async function callback(req, res) {
       try {
         user = await User.findOneAndUpdate(
           { [providerField]: oauthIdentity },
-          { $setOnInsert: { ...identityUpdate, name: identity.name || email.split("@")[0], email, role: transaction.role } },
+          { $setOnInsert: { ...identityUpdate, emailVerifiedAt: new Date(), name: identity.name || email.split("@")[0], email, role: transaction.role } },
           { upsert: true, returnDocument: "after" },
         );
       } catch (error) {

@@ -1,3 +1,4 @@
+const mail = require("../services/mail");
 const { createHash, randomBytes } = require("node:crypto");
 const bcrypt = require("bcryptjs");
 const User = require("../models/User");
@@ -12,9 +13,7 @@ async function requestReset(req, res) {
   const email = normalizeEmail(req.body?.email);
   if (!isValidEmail(email)) return res.status(400).json({ message: "Enter a valid email address." });
 
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.PASSWORD_RESET_EMAIL_FROM || process.env.SELECTION_EMAIL_FROM;
-  if (!apiKey || !from) {
+  if (!mail.configured()) {
     return res.status(503).json({ message: "Password reset email is unavailable. Please try again later." });
   }
 
@@ -40,20 +39,13 @@ async function requestReset(req, res) {
 
   if (user) {
     try {
-      const response = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          from,
-          to: [user.email],
+      await mail.send({
+          to: user.email,
           subject: "Reset your DevMatch password",
           text: `Set a new password for your DevMatch account using this link:\n\n${url.href}\n\nThis link expires in 30 minutes. If you didn't request a password reset, you can ignore this email.`,
-        }),
-        signal: AbortSignal.timeout(10_000),
       });
-      if (!response.ok) console.warn("Password reset email rejected:", response.status);
     } catch (error) {
-      console.warn("Password reset email failed:", error.name);
+      console.warn("Password reset email failed:", mail.reason(error));
     }
   }
   return res.json({ message: sentMessage });

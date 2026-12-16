@@ -4,7 +4,7 @@ import {
   Activity,
   Users,
   UserCheck,
-  Loader2,
+
 } from "lucide-react";
 
 import DashboardLayout from "../components/dashboard/DashboardLayout";
@@ -20,6 +20,7 @@ const RecruiterDashboard = () => {
   developersHired: 0,
 });
 
+const [failed,setFailed]=useState(false);
 const [loadingStats, setLoadingStats] = useState(true); 
  useEffect(() => {
   const fetchStats = async () => {
@@ -30,6 +31,7 @@ const [loadingStats, setLoadingStats] = useState(true);
 
       setStatsData(data.stats);
     } catch (error) {
+      setFailed(true);
       console.error(
         "Failed to load recruiter stats:",
         error
@@ -44,7 +46,7 @@ const [loadingStats, setLoadingStats] = useState(true);
  const stats = [
   {
     title: "Total Projects",
-    value: loadingStats
+    value: (loadingStats || failed)
       ? "..."
       : statsData.totalProjects,
     description: "Projects created",
@@ -52,7 +54,7 @@ const [loadingStats, setLoadingStats] = useState(true);
   },
   {
     title: "Active Projects",
-    value: loadingStats
+    value: (loadingStats || failed)
       ? "..."
       : statsData.activeProjects,
     description: "Currently accepting applications",
@@ -60,15 +62,15 @@ const [loadingStats, setLoadingStats] = useState(true);
   },
   {
     title: "Applications",
-    value: loadingStats
+    value: (loadingStats || failed)
       ? "..."
       : statsData.totalApplications,
     description: "Developer applications received",
     icon: Users,
   },
   {
-    title: "Developers Hired",
-    value: loadingStats
+    title: "Accepted applications",
+    value: (loadingStats || failed)
       ? "..."
       : statsData.developersHired,
     description: "Successful project matches",
@@ -78,6 +80,7 @@ const [loadingStats, setLoadingStats] = useState(true);
 
   return (
     <DashboardLayout>
+ {failed&&<p role="alert" className="text-red-400">Could not load dashboard statistics.</p>}
       {/* Page Heading */}
 
       <div>

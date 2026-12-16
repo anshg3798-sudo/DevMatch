@@ -1,3 +1,4 @@
+const { uploadResume, downloadResume } = require("../services/resume");
 const express = require("express");
 
 const router = express.Router();
@@ -7,7 +8,7 @@ const {
   updateProfile,
    searchDevelopers,
    getDeveloperById,
-    uploadResume,
+
     verifyProject,
 } = require("../controllers/userController");
 const resumeUpload = require(
@@ -29,6 +30,7 @@ router.get(
 router.post(
   "/resume",
   authMiddleware,
+  isStudent,
   resumeUpload.single("resume"),
   uploadResume
 );
@@ -38,6 +40,7 @@ router.get(
   isRecruiter,
   getDeveloperById
 );
+router.get("/resume/:id", authMiddleware, downloadResume);
 router.patch(
   "/profile",
   authMiddleware,

@@ -16,8 +16,15 @@ const userSchema = new mongoose.Schema(
       trim: true,
     },
 
+    emailVerifiedAt: Date,
+    recruiterProfile: {
+      title: { type: String, maxlength: 80 },
+      organization: { type: String, maxlength: 100 },
+      about: { type: String, maxlength: 400 },
+      linkedin: { type: String, maxlength: 200 },
+    },
     password: {
-      type: String,
+      type: String, select: false,
     },
 
     oauthIdentity: {
@@ -109,6 +116,7 @@ verification: {
     type: String,
     enum: [
       "Not Verified",
+      "Checked",
       "Verified",
       "Failed",
       "Unable to Verify",
@@ -193,6 +201,7 @@ resumeFileName: {
   }
 );
 
+userSchema.index({ "projects.verification.contributionEvidence.sourceFingerprint": 1 }, { sparse: true });
 userSchema.index({ passwordResetDigest: 1 }, { sparse: true });
 
 module.exports = mongoose.model("User", userSchema);

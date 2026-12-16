@@ -1,7 +1,7 @@
 import {
   FolderKanban,
   Users,
-  MoreVertical,
+
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 const ProjectCard = ({ project }) => {
@@ -32,9 +32,7 @@ const ProjectCard = ({ project }) => {
 
         </div>
 
-        <button className="rounded-lg p-2 text-zinc-500 transition hover:bg-zinc-800 hover:text-white">
-          <MoreVertical size={18} />
-        </button>
+        <span className="text-sm text-zinc-400">{project.status==="closed"?"Closed":"Open"}</span>
 
       </div>
 
@@ -66,9 +64,7 @@ const ProjectCard = ({ project }) => {
         <div className="flex items-center gap-2 text-sm text-zinc-500">
           <Users size={16} />
 
-          <span>
-            Applicants coming soon
-          </span>
+          <button className="text-indigo-300 hover:underline" onClick={()=>navigate("/recruiter/applicants?project="+project._id)}>Applicants ({project.applicantCount || 0})</button>
         </div>
 
         <button  onClick={() =>

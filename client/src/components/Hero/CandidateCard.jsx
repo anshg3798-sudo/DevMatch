@@ -139,26 +139,6 @@ function CandidateCard({
 
       </div>
 
-      {/* Footer */}
-
-      <div className="mt-6 flex items-center justify-between border-t border-slate-800 pt-4">
-
-        <p className="text-sm text-slate-400">
-
-          AI Recommendation
-
-        </p>
-
-        <button className="font-medium text-cyan-400 transition group-hover:text-cyan-300">
-
-          View Details →
-
-        </button>
-
-      </div>
-
-    </div>
-  );
+      </div>);
 }
-
 export default CandidateCard;

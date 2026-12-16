@@ -11,17 +11,15 @@ import {
   Clock3,
   RefreshCw,
 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 import DashboardLayout from "../components/dashboard/DashboardLayout";
 import { getMyProjects } from "../services/projectService";
 import {
   getApplicants,
   updateApplicationStatus,
-   recalculateProjectScores,
+  recalculateProjectScores,
 } from "../services/applicationService";
-
-
 
 const getErrorMessage = (error, fallback) =>
   error?.response?.data?.message || error?.message || fallback;
@@ -40,6 +38,8 @@ const getStatusStyles = (status) => {
 };
 
 function Applicants() {
+  const [params] = useSearchParams();
+  const selected = params.get("project");
   const navigate = useNavigate();
 
   const [projects, setProjects] = useState([]);
@@ -56,7 +56,9 @@ function Applicants() {
         setError("");
 
         const projectData = await getMyProjects();
-        const recruiterProjects = projectData?.projects || [];
+        const recruiterProjects = (projectData?.projects || []).filter(
+          (p) => !selected || selected === p._id,
+        );
 
         const projectsWithApplicants = await Promise.all(
           recruiterProjects.map(async (project) => {
@@ -68,7 +70,7 @@ function Applicants() {
               ].sort(
                 (a, b) =>
                   (Number(b.compatibilityScore) || 0) -
-                  (Number(a.compatibilityScore) || 0)
+                  (Number(a.compatibilityScore) || 0),
               );
 
               return {
@@ -78,15 +80,12 @@ function Applicants() {
             } catch (projectError) {
               console.error(
                 `Failed to load applicants for ${project.title}:`,
-                projectError
+                projectError,
               );
 
-              return {
-                ...project,
-                applications: [],
-              };
+              throw projectError;
             }
-          })
+          }),
         );
 
         if (isMounted) {
@@ -99,8 +98,8 @@ function Applicants() {
           setError(
             getErrorMessage(
               loadError,
-              "Unable to load your projects and applicants."
-            )
+              "Unable to load your projects and applicants.",
+            ),
           );
         }
       } finally {
@@ -115,72 +114,67 @@ function Applicants() {
     return () => {
       isMounted = false;
     };
-  }, []);
-  
-const handleRecalculateScores = async (projectId) => {
-  if (!projectId || recalculatingId) return;
+  }, [selected]);
 
-  const confirmed = window.confirm(
-    "Are you sure you want to recalculate all applicant scores using the latest matching weights?"
-  );
+  const handleRecalculateScores = async (projectId) => {
+    if (!projectId || recalculatingId) return;
 
-  if (!confirmed) return;
-
-  try {
-    setRecalculatingId(projectId);
-    setError("");
-
-    // Recalculate scores in the backend
-    const result = await recalculateProjectScores(projectId);
-
-    // Fetch updated applicants
-    const applicantData = await getApplicants(projectId);
-
-    const sortedApplications = [
-      ...(applicantData?.applications || []),
-    ].sort(
-      (a, b) =>
-        (Number(b.compatibilityScore) || 0) -
-        (Number(a.compatibilityScore) || 0)
+    const confirmed = window.confirm(
+      "Are you sure you want to recalculate all applicant scores using the latest matching weights?",
     );
 
-    // Update only the selected project
-    setProjects((currentProjects) =>
-      currentProjects.map((project) =>
-        project._id === projectId
-          ? {
-              ...project,
-              applications: sortedApplications,
-            }
-          : project
-      )
-    );
+    if (!confirmed) return;
 
-    alert(
-      `${result.updatedCount || 0} applicant scores recalculated successfully.`
-    );
-  } catch (error) {
-    console.error("Recalculation failed:", error);
+    try {
+      setRecalculatingId(projectId);
+      setError("");
 
-    setError(
-      getErrorMessage(
-        error,
-        "Unable to recalculate applicant scores."
-      )
-    );
-  } finally {
-    setRecalculatingId(null);
-  }
-};
+      // Recalculate scores in the backend
+      const result = await recalculateProjectScores(projectId);
+
+      // Fetch updated applicants
+      const applicantData = await getApplicants(projectId);
+
+      const sortedApplications = [...(applicantData?.applications || [])].sort(
+        (a, b) =>
+          (Number(b.compatibilityScore) || 0) -
+          (Number(a.compatibilityScore) || 0),
+      );
+
+      // Update only the selected project
+      setProjects((currentProjects) =>
+        currentProjects.map((project) =>
+          project._id === projectId
+            ? {
+                ...project,
+                applications: sortedApplications,
+              }
+            : project,
+        ),
+      );
+
+      alert(
+        `${result.updatedCount || 0} applicant scores recalculated successfully.`,
+      );
+    } catch (error) {
+      console.error("Recalculation failed:", error);
+
+      setError(
+        getErrorMessage(error, "Unable to recalculate applicant scores."),
+      );
+    } finally {
+      setRecalculatingId(null);
+    }
+  };
 
   const handleReviewCandidate = (application) => {
-  if (!application?._id) {
-    alert("Application information is unavailable.");
-    return;
-  }
+    if (!application?._id) {
+      alert("Application information is unavailable.");
+      return;
+    }
 
-  navigate(`/recruiter/applicants/${application._id}`);
-};
+    navigate(`/recruiter/applicants/${application._id}`);
+  };
 
   const handleStatusUpdate = async (applicationId, status) => {
     if (!applicationId || updatingId) return;
@@ -188,7 +182,7 @@ const handleRecalculateScores = async (projectId) => {
     const action = status.toLowerCase();
 
     const confirmed = window.confirm(
-      `Are you sure you want to ${action} this candidate?`
+      `Are you sure you want to ${action} this candidate?`,
     );
 
     if (!confirmed) return;
@@ -205,9 +199,9 @@ const handleRecalculateScores = async (projectId) => {
           applications: (project.applications || []).map((application) =>
             application._id === applicationId
               ? { ...application, status }
-              : application
+              : application,
           ),
-        }))
+        })),
       );
     } catch (updateError) {
       console.error("Failed to update application status:", updateError);
@@ -215,8 +209,8 @@ const handleRecalculateScores = async (projectId) => {
       alert(
         getErrorMessage(
           updateError,
-          `Unable to ${action} this candidate. Please try again.`
-        )
+          `Unable to ${action} this candidate. Please try again.`,
+        ),
       );
     } finally {
       setUpdatingId(null);
@@ -242,13 +236,19 @@ const handleRecalculateScores = async (projectId) => {
           <div>
             <div className="mb-2 flex items-center gap-2 text-indigo-400">
               <Users className="h-5 w-5" />
-              <span className="text-sm font-medium">
-                Recruiter Workspace
-              </span>
+              <span className="text-sm font-medium">Recruiter Workspace</span>
             </div>
 
             <h1 className="text-3xl font-bold tracking-tight text-white">
               Applicants
+              {selected && (
+                <button
+                  className="ml-4 text-sm text-indigo-300"
+                  onClick={() => navigate("/recruiter/applicants")}
+                >
+                  Show all projects
+                </button>
+              )}
             </h1>
 
             <p className="mt-2 text-sm text-zinc-400 sm:text-base">
@@ -307,7 +307,7 @@ const handleRecalculateScores = async (projectId) => {
           const applications = [...(project.applications || [])].sort(
             (a, b) =>
               (Number(b.compatibilityScore) || 0) -
-              (Number(a.compatibilityScore) || 0)
+              (Number(a.compatibilityScore) || 0),
           );
 
           return (
@@ -337,37 +337,32 @@ const handleRecalculateScores = async (projectId) => {
                     )}
                   </div>
 
-                 
-<div className="flex flex-wrap items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span className="inline-flex w-fit shrink-0 items-center gap-2 rounded-full border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-sm text-zinc-300">
+                      <Users className="h-4 w-4" />
+                      {applications.length}{" "}
+                      {applications.length === 1 ? "applicant" : "applicants"}
+                    </span>
 
-  <span className="inline-flex w-fit shrink-0 items-center gap-2 rounded-full border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-sm text-zinc-300">
-    <Users className="h-4 w-4" />
-    {applications.length}{" "}
-    {applications.length === 1 ? "applicant" : "applicants"}
-  </span>
+                    <button
+                      type="button"
+                      onClick={() => handleRecalculateScores(project._id)}
+                      disabled={
+                        recalculatingId !== null || applications.length === 0
+                      }
+                      className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-3 py-2 text-sm font-medium text-indigo-300 transition hover:bg-indigo-500/20 disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      {recalculatingId === project._id ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <RefreshCw className="h-4 w-4" />
+                      )}
 
-  <button
-    type="button"
-    onClick={() => handleRecalculateScores(project._id)}
-    disabled={
-      recalculatingId !== null ||
-      applications.length === 0
-    }
-    className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-3 py-2 text-sm font-medium text-indigo-300 transition hover:bg-indigo-500/20 disabled:cursor-not-allowed disabled:opacity-40"
-  >
-    {recalculatingId === project._id ? (
-      <Loader2 className="h-4 w-4 animate-spin" />
-    ) : (
-      <RefreshCw className="h-4 w-4" />
-    )}
-
-    {recalculatingId === project._id
-      ? "Recalculating..."
-      : "Recalculate Scores"}
-  </button>
-
-</div>
- 
+                      {recalculatingId === project._id
+                        ? "Recalculating..."
+                        : "Recalculate Scores"}
+                    </button>
+                  </div>
                 </div>
               </div>
 
@@ -391,7 +386,7 @@ const handleRecalculateScores = async (projectId) => {
                     const name = student?.name || "Unknown Developer";
                     const email = student?.email || "No email provided";
                     const score = Number(application.compatibilityScore) || 0;
-        
+
                     const status = application.status || "Pending";
                     const isUpdating = updatingId === application._id;
 
@@ -427,7 +422,7 @@ const handleRecalculateScores = async (projectId) => {
 
                               <span
                                 className={`mt-3 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium ${getStatusStyles(
-                                  status
+                                  status,
                                 )}`}
                               >
                                 {status.toLowerCase() === "accepted" ? (
@@ -456,7 +451,7 @@ const handleRecalculateScores = async (projectId) => {
                             <div
                               className="relative h-12 w-12 shrink-0"
                               aria-label={`Compatibility score ${Math.round(
-                                score
+                                score,
                               )}%`}
                             >
                               <svg
@@ -491,36 +486,33 @@ const handleRecalculateScores = async (projectId) => {
                           </div>
                         </div>
 
-                      
                         {/* Candidate Summary */}
 
-<div className="mt-5 flex flex-wrap items-center gap-3">
+                        <div className="mt-5 flex flex-wrap items-center gap-3">
+                          <div className="flex items-center gap-2 rounded-lg border border-emerald-500/20 bg-emerald-500/5 px-3 py-2">
+                            <CheckCircle className="h-4 w-4 text-emerald-400" />
 
-  <div className="flex items-center gap-2 rounded-lg border border-emerald-500/20 bg-emerald-500/5 px-3 py-2">
-    <CheckCircle className="h-4 w-4 text-emerald-400" />
+                            <span className="text-sm text-emerald-400">
+                              {application.matchedSkills?.length || 0} Matched
+                              Skills
+                            </span>
+                          </div>
 
-    <span className="text-sm text-emerald-400">
-      {application.matchedSkills?.length || 0} Matched Skills
-    </span>
-  </div>
+                          <div className="flex items-center gap-2 rounded-lg border border-red-500/20 bg-red-500/5 px-3 py-2">
+                            <XCircle className="h-4 w-4 text-red-400" />
 
-  <div className="flex items-center gap-2 rounded-lg border border-red-500/20 bg-red-500/5 px-3 py-2">
-    <XCircle className="h-4 w-4 text-red-400" />
-
-    <span className="text-sm text-red-400">
-      {application.missingSkills?.length || 0} Missing Skills
-    </span>
-  </div>
-
-</div>
+                            <span className="text-sm text-red-400">
+                              {application.missingSkills?.length || 0} Missing
+                              Skills
+                            </span>
+                          </div>
+                        </div>
 
                         {/* Actions */}
                         <div className="mt-6 flex flex-col gap-3 border-t border-zinc-800 pt-5 sm:flex-row sm:items-center sm:justify-between">
                           <button
                             type="button"
-                            onClick={() =>
-                              handleReviewCandidate(application)
-                            }
+                            onClick={() => handleReviewCandidate(application)}
                             className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-4 py-2.5 text-sm font-semibold text-indigo-300 transition hover:border-indigo-400/50 hover:bg-indigo-500/20"
                           >
                             <Eye className="h-4 w-4" />
@@ -531,10 +523,7 @@ const handleRecalculateScores = async (projectId) => {
                             <button
                               type="button"
                               onClick={() =>
-                                handleStatusUpdate(
-                                  application._id,
-                                  "Rejected"
-                                )
+                                handleStatusUpdate(application._id, "Rejected")
                               }
                               disabled={
                                 isUpdating ||
@@ -553,10 +542,7 @@ const handleRecalculateScores = async (projectId) => {
                             <button
                               type="button"
                               onClick={() =>
-                                handleStatusUpdate(
-                                  application._id,
-                                  "Accepted"
-                                )
+                                handleStatusUpdate(application._id, "Accepted")
                               }
                               disabled={
                                 isUpdating ||

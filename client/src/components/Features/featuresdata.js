@@ -10,7 +10,7 @@ import {
 export const features = [
   {
     icon: Sparkles,
-    title: "Adaptive AI Matching",
+    title: "Weighted Matching",
     description:
       "Customize candidate rankings by assigning priorities to skills, availability, communication, experience, and more.",
   },
@@ -18,7 +18,7 @@ export const features = [
     icon: Brain,
     title: "Explainable Recommendations",
     description:
-      "Understand why each developer is recommended with AI-powered explanations and compatibility insights.",
+      "Understand why each developer is recommended with explanations and compatibility insights.",
   },
   {
     icon: Code2,

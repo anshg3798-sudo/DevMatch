@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { loginDestination } from "./loginDestination";
 import API from "../../api/axios";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/session";
 import { GoogleIcon, GitHubIcon } from "./ProviderIcons";
 
 const verifierKey = "devmatch.oauth.verifier";
@@ -23,7 +23,7 @@ const SocialLoginButtons = () => {
   const { login } = useAuth();
   const navigate = useNavigate();
   const { state } = useLocation();
-  const [role, setRole] = useState(state?.requested === "/recruiter/search" ? "recruiter" : "student");
+  const [role, setRole] = useState(state?.requested?.startsWith("/recruiter/") ? "recruiter" : "student");
   const [redirect] = useState(() => {
     const params = new URLSearchParams(window.location.hash.slice(1));
     const code = params.get("oauthCode");
