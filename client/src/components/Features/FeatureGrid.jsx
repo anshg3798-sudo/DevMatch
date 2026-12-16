@@ -1,5 +1,5 @@
 import FeatureCard from "./FeatureCard";
-import { features } from "./featuresData";
+import { features } from "./featuresdata";
 
 const FeatureGrid = () => {
   return (
