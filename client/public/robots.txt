@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /student/
+Disallow: /recruiter/
+Disallow: /reset-password

@@ -29,9 +29,9 @@ function HeroDashboard() {
   ];
 
   return (
-    <div className="flex flex-1 justify-center">
+    <div className="flex w-full min-w-0 flex-1 justify-center">
 
-      <div className="w-full max-w-lg rounded-3xl border border-slate-800 bg-slate-900/70 p-6 shadow-2xl backdrop-blur-xl">
+      <div className="w-full max-w-lg rounded-3xl border border-slate-800 bg-slate-900/70 p-3 sm:p-6 shadow-2xl backdrop-blur-xl">
 
         {/* Header */}
 

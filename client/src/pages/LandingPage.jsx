@@ -6,11 +6,13 @@ function LandingPage() {
   return (
     <>
       <Navbar />
-      <Hero />
-      <section id="about" aria-label="About DevMatch" className="scroll-mt-20">
-        <Features />
-        <HowItWorks />
-      </section>
+      <main>
+        <Hero />
+        <section id="about" aria-label="About DevMatch" className="scroll-mt-20">
+          <Features />
+          <HowItWorks />
+        </section>
+      </main>
     </>
   );
 }

@@ -58,7 +58,7 @@ const RequirementsPanel = () => {
       </div>
 
       <div className="mt-8">
-        <h4 className="mb-5 text-sm font-semibold uppercase tracking-widest text-zinc-500">
+        <h4 className="mb-5 text-sm font-semibold uppercase tracking-widest text-zinc-400">
           Matching Priority
         </h4>
 

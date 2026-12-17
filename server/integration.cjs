@@ -112,6 +112,10 @@ async function main() {
       profile = users + "profile",
       projects = "/api/projects",
       apps = "/api/applications/";
+    await get(profile, 401, { token: "invalid" });
+    await get(profile, 401, { token: require("jsonwebtoken").sign(
+      { id: s.user.id, role: "student" }, process.env.JWT_SECRET, { expiresIn: -60 },
+    ) });
     await patch(profile, 200, s, { skills: ["React"], availabilityHours: 20 });
     await patch(profile, 400, s, { availabilityHours: 300 });
     await patch(profile, 403, s, { recruiterProfile: {} });
@@ -212,7 +216,11 @@ async function main() {
       1,
     );
     await get(apps + "project/" + id, 403, other);
-    await get(apps + "project/" + id, 200, r);
+    const applicants = await get(apps + "project/" + id, 200, r);
+    const top = applicants.applications[0];
+    assert.ok(Number.isFinite(top.compatibilityScore));
+    assert.ok(top.compatibilityScore >= 0 && top.compatibilityScore <= 100);
+    assert.ok(top.explanation.matchedSkills.includes("react"));
     await post(apps + "project/" + id + "/recalculate", 200, r);
     await get(apps + "my", 200, s);
     await get(apps + aid, 200, r);
@@ -224,7 +232,16 @@ async function main() {
     await post(msg, 201, s, { text: "Hi" });
     await post(msg, 404, other, { text: "Hi" });
     await get(apps + "conversations", 200, r);
-    await post(apps + aid + "/conversation/open", 200, r);
+    const open = apps + aid + "/conversation/open";
+    const thread = await post(open, 200, r);
+    assert.equal(thread.messages[0].text, "Hi");
+    assert.equal(thread.clearedUnread, true);
+    assert.equal((await post(open, 200, r)).clearedUnread, false);
+    await post(msg, 400, r, { text: " " });
+    await post(msg, 201, r, { text: "Welcome" });
+    const reply = await post(open, 200, s);
+    assert.equal(reply.messages.at(-1).senderRole, "recruiter");
+    assert.equal(reply.messages.at(-1).text, "Welcome");
     assert.equal(
       (await get(projects + "/recruiter/stats", 200, r)).stats.developersHired,
       1,

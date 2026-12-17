@@ -34,9 +34,9 @@ function Navbar() {
             D
           </div>
 
-          <h1 className="text-2xl font-bold tracking-wide text-white">
+          <span className="text-2xl font-bold tracking-wide text-white">
             DevMatch
-          </h1>
+          </span>
         </div>
 
         {/* Center Section */}
@@ -62,7 +62,7 @@ function Navbar() {
 
         {/* Mobile Menu Icon */}
         <button type="button" aria-label="Navigation menu" aria-expanded={menuOpen}
-          aria-controls="landing-mobile-nav" onClick={() => setMenuOpen(!menuOpen)} className="text-white md:hidden">
+          aria-controls="landing-mobile-nav" onClick={() => setMenuOpen(!menuOpen)} className="grid size-11 place-items-center text-white md:hidden">
           <Menu size={28} />
         </button>
       </div>

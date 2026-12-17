@@ -7,11 +7,11 @@ function CandidateCard({
   skills,
 }) {
   return (
-    <div className="group cursor-pointer rounded-2xl border border-slate-800 bg-slate-900/80 p-5 transition-all duration-300 hover:-translate-y-1 hover:border-violet-500/50 hover:bg-slate-900 hover:shadow-xl hover:shadow-violet-500/10">
+    <div className="group rounded-2xl border border-slate-800 bg-slate-900/80 p-5 transition-all duration-300 hover:-translate-y-1 hover:border-violet-500/50 hover:bg-slate-900 hover:shadow-xl hover:shadow-violet-500/10">
 
       {/* Top Row */}
 
-      <div className="flex items-start justify-between">
+      <div className="flex flex-wrap items-start justify-between gap-2">
 
         <div className="flex items-center gap-4">
 
@@ -61,7 +61,7 @@ function CandidateCard({
 
           </h3>
 
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-400">
 
             Match
 
@@ -92,7 +92,7 @@ function CandidateCard({
 
         <div>
 
-          <p className="text-slate-500">
+          <p className="text-slate-400">
 
             Experience
 
@@ -108,7 +108,7 @@ function CandidateCard({
 
         <div>
 
-          <p className="text-slate-500">
+          <p className="text-slate-400">
 
             Availability
 

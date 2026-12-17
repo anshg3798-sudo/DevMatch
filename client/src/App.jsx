@@ -30,7 +30,7 @@ function App() {
     <BrowserRouter>
       <Suspense
         fallback={
-          <main className="min-h-screen bg-zinc-950 p-8 text-white">
+          <main aria-live="polite" className="min-h-screen bg-zinc-950 p-8 text-white">
             Loading...
           </main>
         }
