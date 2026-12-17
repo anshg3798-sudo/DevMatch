@@ -57,9 +57,15 @@ async function resetPassword(req, res) {
   if (typeof token !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(token)) {
     return res.status(400).json({ message: invalidMessage });
   }
-  if (typeof password !== "string" || password.trim().length < 6 || Buffer.byteLength(password) > 72) {
-    return res.status(400).json({ message: "Use at least 6 characters and no more than 72 bytes." });
-  }
+ if (
+  typeof password !== "string" ||
+  password.trim().length < 15 ||
+  Buffer.byteLength(password, "utf8") > 72
+) {
+  return res.status(400).json({
+    message: "Use at least 15 characters and no more than 72 bytes."
+  });
+}
 
   const filter = { passwordResetDigest: digest(token), passwordResetExpiresAt: { $gt: new Date() } };
   if (!await User.exists(filter)) return res.status(400).json({ message: invalidMessage });

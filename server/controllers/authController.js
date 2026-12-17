@@ -9,10 +9,17 @@ function loginResponse(user) {
     success: true,
     message: "Login Successful",
     token: jwt.sign(
-      { id: user._id, role: user.role, passwordVersion: user.passwordVersion },
-      process.env.JWT_SECRET,
-      { expiresIn: "7d" },
-    ),
+  {
+    id: user._id,
+    role: user.role,
+    passwordVersion: user.passwordVersion,
+  },
+  process.env.JWT_SECRET,
+  {
+    algorithm: "HS256",
+    expiresIn: "1d",
+  },
+),
     user: { id: user._id, name: user.name, email: user.email, role: user.role },
   };
 }
@@ -36,9 +43,16 @@ const signup = async (req, res) => {
       return res.status(400).json({ success: false, message: "Enter a valid email address." });
     }
 
-    if (!["student", "recruiter"].includes(role) || password.trim().length < 6 || Buffer.byteLength(password) > 72) {
-      return res.status(400).json({ message: "Select a valid role and use a password of at least 6 characters and at most 72 bytes." });
-    }
+    if (
+  !["student", "recruiter"].includes(role) ||
+  password.trim().length < 15 ||
+  Buffer.byteLength(password, "utf8") > 72
+) {
+  return res.status(400).json({
+    message:
+      "Select a valid role and use a password of at least 15 characters and at most 72 bytes.",
+  });
+}
     if (!await verification.consume(email, "signup", req.body.code)) {
       return res.status(400).json({ message: verification.invalid });
     }
@@ -90,7 +104,12 @@ const login = async (req, res) => {
     const email = normalizeEmail(req.body?.email);
 
     // Check required fields
-    if (!isValidEmail(email) || typeof password !== "string" || !password) {
+    if (
+  !isValidEmail(email) ||
+  typeof password !== "string" ||
+  !password ||
+  Buffer.byteLength(password, "utf8") > 72
+) {
       return res.status(400).json({
         success: false,
         message: "Enter a valid email address and password.",

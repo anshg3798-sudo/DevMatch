@@ -38,11 +38,14 @@ if (!emailRegex.test(formData.email)) {
     return;
 }
 
-if (formData.password.length < 6) {
-    setError("Password must be at least 6 characters.");
+if (formData.password.length < 15) {
+    setError("Password must be at least 15 characters.");
     return;
 }
-
+if (new TextEncoder().encode(formData.password).length > 72) {
+    setError("Password must not exceed 72 bytes.");
+    return;
+}
 if (
     formData.role !== "student" &&
     formData.role !== "recruiter"

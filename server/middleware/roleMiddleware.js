@@ -1,13 +1,12 @@
-// middleware/roleMiddleware.js
-
 const isRecruiter = (req, res, next) => {
-    if (req.user.role !== "recruiter") {
-        return res.status(403).json({
-            message: "Access denied. Recruiters only."
-        });
-    }
+  if (req.user?.role !== "recruiter") {
+    return res.status(403).json({
+      success: false,
+      message: "Access denied. Recruiters only.",
+    });
+  }
 
-    next();
+  next();
 };
 
 const isStudent = (req, res, next) => {
@@ -22,6 +21,6 @@ const isStudent = (req, res, next) => {
 };
 
 module.exports = {
-    isRecruiter,
-    isStudent
+  isRecruiter,
+  isStudent,
 };

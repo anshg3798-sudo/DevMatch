@@ -51,7 +51,7 @@ export default function PasswordRecovery({ reset = false }) {
             </label>
             {reset ? (
               <PasswordInput id="recovery-field" className={inputClass} autoComplete="new-password"
-                minLength={6} value={password} onChange={(event) => setPassword(event.target.value)} required />
+                minLength={15} value={password} onChange={(event) => setPassword(event.target.value)} required />
             ) : (
               <input id="recovery-field" className={inputClass} type="email" autoComplete="email"
                 maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} required />

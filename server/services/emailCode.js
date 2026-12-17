@@ -19,9 +19,13 @@ async function sendCode(req, res) {
   const email = normalizeEmail(req.body?.email);
   if (!isValidEmail(email)) return res.status(400).json({ message: "Enter a valid email address." });
   const unavailable = (reason) => {
-    console.warn("[email verification]", reason);
-    return res.status(503).json({ message: "Email verification is unavailable. Please contact the site owner.", reason });
-  };
+  console.warn("[email verification]", reason);
+
+  return res.status(503).json({
+    message:
+      "Email verification is unavailable. Please contact the site owner.",
+  });
+};
   if (!mail.configured() || !process.env.JWT_SECRET) return unavailable("MAIL_CONFIG_MISSING");
   try {
     if (!await domain.acceptsMail(email.split("@")[1])) {

@@ -111,10 +111,15 @@ function start(req, res) {
 
   const state = randomToken();
   const verifier = randomToken();
-  const transaction = jwt.sign({ state, verifier, challenge, role, provider, linking }, transactionKey(), {
+ const transaction = jwt.sign(
+  { state, verifier, challenge, role, provider, linking },
+  transactionKey(),
+  {
+    algorithm: "HS256",
     audience: "devmatch-oauth",
     expiresIn: "10m",
-  });
+  }
+);
   const url = new URL(config.authorize);
   url.search = new URLSearchParams({
     client_id: config.clientId,

@@ -25,7 +25,10 @@ router.get("/profile", protect, (req, res) => {
   res.status(200).json({
     success: true,
     message: "Welcome! This is a protected route.",
-    user: req.user,
+    user: {
+      id: req.user.id,
+      role: req.user.role,
+    },
   });
 });
 
