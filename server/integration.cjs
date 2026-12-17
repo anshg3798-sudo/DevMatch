@@ -84,7 +84,11 @@ async function main() {
       await post("/api/auth/signup", 400, null, input);
       return post("/api/auth/login", 200, null, input);
     }
-    await get("/health");
+    process.env.RENDER_GIT_COMMIT = "ab".repeat(20);
+    assert.deepEqual(await get("/health"), { ready: true, revision: "ab".repeat(6) });
+    process.env.RENDER_GIT_COMMIT = "invalid";
+    assert.deepEqual(await get("/health"), { ready: true });
+    delete process.env.RENDER_GIT_COMMIT;
     const User = mongoose.model("User");
     const legacy = { email: "legacy@example.com", password: "old123" };
     await User.create({ name: "Legacy", role: "student", email: legacy.email,

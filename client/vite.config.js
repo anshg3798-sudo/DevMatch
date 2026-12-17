@@ -1,3 +1,4 @@
+import process from 'node:process'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
@@ -25,5 +26,16 @@ function utilitySources() {
 }
 
 export default defineConfig({
-  plugins: [utilitySources(), react(), tailwindcss()],
+  plugins: [
+    utilitySources(), react(), tailwindcss(),
+    {
+      name: 'deployment-revision',
+      apply: 'build',
+      transformIndexHtml() {
+        const sha = process.env.VERCEL_GIT_COMMIT_SHA
+        if (!/^[a-f0-9]{40}$/i.test(sha || '')) return []
+        return [{ tag: 'meta', attrs: { name: 'devmatch-revision', content: sha.slice(0, 12) } }]
+      },
+    },
+  ],
 })

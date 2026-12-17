@@ -29,7 +29,9 @@ function createApp() {
   app.get("/", (_, res) => res.send("DevMatch API is running..."));
   app.get("/health", (_, res) => {
     const ready = mongoose.connection.readyState === 1;
-    res.status(ready ? 200 : 503).json({ ready });
+    const sha = process.env.RENDER_GIT_COMMIT;
+    const revision = /^[a-f0-9]{40}$/i.test(sha || "") ? sha.slice(0, 12) : undefined;
+    res.set("Cache-Control", "no-store").status(ready ? 200 : 503).json({ ready, revision });
   });
   app.use("/api", limit(600, 1));
   app.use(
