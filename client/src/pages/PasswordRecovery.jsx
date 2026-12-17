@@ -19,6 +19,10 @@ export default function PasswordRecovery({ reset = false }) {
   async function submit(event) {
     event.preventDefault();
     setError("");
+    if (reset && (Array.from(password.trim()).length < 15 || new TextEncoder().encode(password).length > 72)) {
+      setError("Use at least 15 characters and no more than 72 bytes.");
+      return;
+    }
     setBusy(true);
     try {
       const { data } = reset
@@ -51,7 +55,7 @@ export default function PasswordRecovery({ reset = false }) {
             </label>
             {reset ? (
               <PasswordInput id="recovery-field" className={inputClass} autoComplete="new-password"
-                minLength={15} value={password} onChange={(event) => setPassword(event.target.value)} required />
+                placeholder="15 characters minimum, 72 bytes maximum" minLength={15} value={password} onChange={(event) => setPassword(event.target.value)} required />
             ) : (
               <input id="recovery-field" className={inputClass} type="email" autoComplete="email"
                 maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} required />

@@ -38,7 +38,7 @@ if (!emailRegex.test(formData.email)) {
     return;
 }
 
-if (formData.password.length < 15) {
+if (Array.from(formData.password.trim()).length < 15) {
     setError("Password must be at least 15 characters.");
     return;
 }
@@ -136,7 +136,7 @@ if (
                             name="password"
                             value={formData.password}
                             onChange={handleChange}
-                            placeholder="Use a new password, not your email password"
+                            placeholder="At least 15 characters, up to 72 bytes"
                             className="w-full rounded-lg border border-zinc-700 bg-zinc-950 p-3 text-white outline-none focus:border-indigo-500"
                         />
                     </div>

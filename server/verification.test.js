@@ -8,7 +8,7 @@ const { signup } = require("./controllers/authController");
 const { updateProfile } = require("./controllers/userController");
 const User = require("./models/User");
 const Challenge = require("mongoose").model("EmailChallenge");
-const body = { name:"Example", email:"sample@example.org", password:"demoPass123", role:"student" };
+const body = { name:"Example", email:"sample@example.org", password:"demoPass1234567", role:"student" };
 Object.assign(process.env, { JWT_SECRET:"test-only", GMAIL_USER:"test@example.org", GMAIL_APP_PASSWORD:"abcdefghijklmnop" });
 
 async function run(handler, fields={}, id) {

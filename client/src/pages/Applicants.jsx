@@ -78,10 +78,7 @@ function Applicants() {
                 applications: sortedApplications,
               };
             } catch (projectError) {
-              console.error(
-                `Failed to load applicants for ${project.title}:`,
-                projectError,
-              );
+              console.error("Failed to load project applicants", projectError?.name);
 
               throw projectError;
             }
@@ -92,7 +89,7 @@ function Applicants() {
           setProjects(projectsWithApplicants);
         }
       } catch (loadError) {
-        console.error("Failed to load applicants:", loadError);
+        console.error("Failed to load applicants:", loadError?.name);
 
         if (isMounted) {
           setError(
@@ -157,7 +154,7 @@ function Applicants() {
         `${result.updatedCount || 0} applicant scores recalculated successfully.`,
       );
     } catch (error) {
-      console.error("Recalculation failed:", error);
+      console.error("Recalculation failed:", error?.name);
 
       setError(
         getErrorMessage(error, "Unable to recalculate applicant scores."),
@@ -204,7 +201,7 @@ function Applicants() {
         })),
       );
     } catch (updateError) {
-      console.error("Failed to update application status:", updateError);
+      console.error("Failed to update application status:", updateError?.name);
 
       alert(
         getErrorMessage(

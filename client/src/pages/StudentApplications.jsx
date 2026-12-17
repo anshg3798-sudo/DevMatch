@@ -32,9 +32,7 @@ const StudentApplications = () => {
         setApplications(data.applications || []);
       } catch (error) {
         console.error(
-          "Failed to load applications:",
-          error
-        );
+          "Failed to load applications:", error?.name);
 
         setError(
           error.response?.data?.message ||

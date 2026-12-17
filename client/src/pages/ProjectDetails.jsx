@@ -49,7 +49,7 @@ const ProjectDetails = () => {
 
       navigate("/recruiter/projects");
     } catch (error) {
-      console.error("Failed to delete project:", error);
+      console.error("Failed to delete project:", error?.name);
 
       setError(error.response?.data?.message || "Failed to delete project.");
 

@@ -59,7 +59,7 @@ async function resetPassword(req, res) {
   }
  if (
   typeof password !== "string" ||
-  password.trim().length < 15 ||
+  Array.from(password.trim()).length < 15 ||
   Buffer.byteLength(password, "utf8") > 72
 ) {
   return res.status(400).json({

@@ -35,7 +35,8 @@ test.beforeEach(t => {
 test("missing app password blocks delivery before storing a code",async()=>{
   process.env.GMAIL_APP_PASSWORD="";
   await sendCode({body},res);
-  assert.equal(res.data.reason,"MAIL_CONFIG_MISSING");
+  assert.equal(res.code, 503);
+  assert.equal(res.data.reason, undefined);
   assert.equal(messages.length,0);
 });
 test("signup and email changes use distinct Gmail messages",async t=>{

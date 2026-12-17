@@ -36,7 +36,7 @@ const SearchDevelopers = () => {
       setDevelopers(data.developers || []);
     } catch (error) {
       if (id !== request.current) return;
-      console.error("Failed to load developers:", error);
+      console.error("Failed to load developers:", error?.name);
 
       setError(error.response?.data?.message || "Failed to load developers.");
     } finally {

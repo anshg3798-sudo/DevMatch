@@ -52,7 +52,7 @@ const ApplicantReview = () => {
       }
 
     } catch (error) {
-      console.error("Failed to load applicant:", error);
+      console.error("Failed to load applicant:", error?.name);
 
       if (isMounted) {
         setError(
@@ -103,7 +103,7 @@ const ApplicantReview = () => {
     }));
 
   } catch (error) {
-    console.error("Failed to update application:", error);
+    console.error("Failed to update application:", error?.name);
 
     alert(
       error.response?.data?.message ||

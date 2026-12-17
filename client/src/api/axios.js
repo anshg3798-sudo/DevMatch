@@ -9,9 +9,10 @@ const api = axios.create({
 
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem("token");
+    const token = sessionStorage.getItem("token");
 
-    if (token) {
+    const destination = new URL(config.url, new URL(config.baseURL, window.location.origin));
+    if (token && destination.origin === new URL(api.defaults.baseURL, window.location.origin).origin) {
       config.headers.Authorization = `Bearer ${token}`;
     }
 
@@ -25,15 +26,15 @@ export default api;
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    const token = localStorage.getItem("token");
+    const token = sessionStorage.getItem("token");
     if (
       token &&
       error.response?.status === 401 &&
       error.config?.headers?.Authorization === "Bearer " + token &&
       error.config.url !== "/auth/login"
     ) {
-      localStorage.removeItem("token");
-      localStorage.removeItem("user");
+      sessionStorage.removeItem("token");
+      sessionStorage.removeItem("user");
       window.dispatchEvent(new Event("devmatch:expired"));
     }
     return Promise.reject(error);

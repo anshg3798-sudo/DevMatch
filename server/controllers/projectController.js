@@ -222,7 +222,7 @@ const getMyProjects = async (req, res) => {
       projects,
     });
   } catch (error) {
-    console.error("Get My Projects Error:", error);
+    console.error("Get My Projects Error:", error.name);
 
     res.status(500).json({
       success: false,

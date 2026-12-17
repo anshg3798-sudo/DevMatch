@@ -58,9 +58,7 @@ const StudentProjectDetails = () => {
     } catch (error) {
       if (!active) return;
       console.error(
-        "Failed to load project:",
-        error
-      );
+        "Failed to load project:", error?.name);
 
       setError(
         error.response?.data?.message ||
@@ -88,9 +86,7 @@ const StudentProjectDetails = () => {
       );
     } catch (error) {
       console.error(
-        "Failed to apply:",
-        error
-      );
+        "Failed to apply:", error?.name);
 
       setError(
         error.response?.data?.message ||

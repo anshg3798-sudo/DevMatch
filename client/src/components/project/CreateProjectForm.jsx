@@ -150,7 +150,7 @@ const CreateProjectForm = () => {
 
       navigate("/recruiter/projects");
     } catch (error) {
-      console.error("Create project error:", error);
+      console.error("Create project error:", error?.name);
 
       const message =
         error.response?.data?.message ||

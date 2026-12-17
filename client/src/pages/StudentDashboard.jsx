@@ -66,9 +66,7 @@ const StudentDashboard = () => {
         });
       } catch (error) {
         console.error(
-          "Failed to load dashboard data:",
-          error
-        );
+          "Failed to load dashboard data:", error?.name);
 
         setError(
           error.response?.data?.message ||

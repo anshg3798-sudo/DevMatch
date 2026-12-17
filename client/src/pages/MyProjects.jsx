@@ -25,7 +25,7 @@ const MyProjects = () => {
         setProjects(data.projects || []);
 
       } catch (error) {
-        console.error("Failed to fetch projects:", error);
+        console.error("Failed to fetch projects:", error?.name);
 
         setError(
           error.response?.data?.message ||

@@ -33,9 +33,7 @@ const [loadingStats, setLoadingStats] = useState(true);
     } catch (error) {
       setFailed(true);
       console.error(
-        "Failed to load recruiter stats:",
-        error
-      );
+        "Failed to load recruiter stats:", error?.name);
     } finally {
       setLoadingStats(false);
     }

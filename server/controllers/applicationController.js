@@ -103,7 +103,7 @@ const applyToProject = async (req, res) => {
     if(error.code===11000)return res.status(409).json({message:"You have already applied."});
     console.error(
       "Apply to project error:",
-      error
+      error.name
     );
 
     res.status(500).json({
@@ -198,7 +198,7 @@ await application.save();
     });
 
   } catch (error) {
-    console.error("Recalculate scores error:", error);
+    console.error("Recalculate scores error:", error.name);
 
     return res.status(500).json({
       success: false,
@@ -447,7 +447,7 @@ const getApplicationById = async (req, res) => {
   } catch (error) {
     console.error(
       "Get application by ID error:",
-      error
+      error.name
     );
 
     res.status(500).json({

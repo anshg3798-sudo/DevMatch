@@ -270,13 +270,6 @@ async function downloadResume(req, res) {
     user.resumeUrl,
     id
   );
-   console.log("[Resume Debug]", {
-  resumeUrl: user.resumeUrl,
-  publicId: publicId,
-  cloudName: process.env.CLOUDINARY_CLOUD_NAME,
-  apiKeyConfigured: Boolean(process.env.CLOUDINARY_API_KEY),
-  apiSecretConfigured: Boolean(process.env.CLOUDINARY_API_SECRET),
-});
   // Download from Cloudinary
   if (publicId) {
     try {
@@ -296,17 +289,12 @@ async function downloadResume(req, res) {
         signal: AbortSignal.timeout(20000),
       });
 
-     if (!response.ok) {
-  console.error("[Cloudinary Download Failed]", {
-    status: response.status,
-    statusText: response.statusText,
-    cloudinaryError: response.headers.get("x-cld-error"),
-  });
-
-  return res.status(404).json({
-    message: "Resume unavailable.",
-  });
-}
+      if (!response.ok) {
+        console.error("Resume storage download failed", response.status);
+        return res.status(response.status === 404 ? 404 : 502).json({
+          message: "Resume unavailable.",
+        });
+      }
       const buffer = Buffer.from(
         await response.arrayBuffer()
       );
@@ -319,16 +307,10 @@ async function downloadResume(req, res) {
 
       return res.send(buffer);
 
-   } catch (error) {
-  console.error("[Cloudinary Connection Error]", {
-    name: error.name,
-    code: error.code,
-  });
-
-  return res.status(502).json({
-    message: "Unable to download resume.",
-  });
-}
+    } catch (error) {
+      console.error("Resume storage connection failed", error.name);
+      return res.status(502).json({ message: "Unable to download resume." });
+    }
   }
 
   // Support older locally stored resumes

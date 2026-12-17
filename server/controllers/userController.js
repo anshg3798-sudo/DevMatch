@@ -45,7 +45,7 @@ const getProfile = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Get profile error:", error);
+    console.error("Get profile error:", error.name);
 
     res.status(500).json({
       success: false,
@@ -309,7 +309,7 @@ const getDeveloperById = async (req, res) => {
       developer,
     });
   } catch (error) {
-    console.error("Get developer error:", error);
+    console.error("Get developer error:", error.name);
 
     res.status(500).json({
       success: false,
@@ -440,7 +440,7 @@ const verifyProject = async (req, res) => {
       verification,
     });
   } catch (error) {
-    console.error("Project verification error:", error);
+    console.error("Project verification error:", error.name);
 
     res.status(500).json({
       success: false,

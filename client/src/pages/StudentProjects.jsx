@@ -54,9 +54,7 @@ const StudentProjects = () => {
         );
       } catch (error) {
         console.error(
-          "Failed to load projects:",
-          error
-        );
+          "Failed to load projects:", error?.name);
 
         setError(
           error.response?.data?.message ||

@@ -120,7 +120,7 @@ const StudentProfile = () => {
         setResumeFileName(user.resumeFileName || "");
       })
       .catch((error) => {
-        console.error("Failed to load profile:", error);
+        console.error("Failed to load profile:", error?.name);
 
         setError(error.response?.data?.message || "Failed to load profile.");
       })
@@ -191,7 +191,7 @@ const StudentProfile = () => {
 
       setMessage("Profile updated successfully.");
     } catch (error) {
-      console.error("Failed to update profile:", error);
+      console.error("Failed to update profile:", error?.name);
 
       setError(error.response?.data?.message || "Failed to update profile.");
     } finally {
@@ -320,7 +320,7 @@ const StudentProfile = () => {
 
       setMessage("Resume uploaded successfully.");
     } catch (error) {
-      console.error("Failed to upload resume:", error);
+      console.error("Failed to upload resume:", error?.name);
 
       setError(error.response?.data?.message || "Failed to upload resume.");
     } finally {
@@ -373,7 +373,7 @@ const StudentProfile = () => {
 
       setMessage("GitHub check complete.");
     } catch (error) {
-      console.error("Failed to verify project:", error);
+      console.error("Failed to verify project:", error?.name);
 
       setError(error.response?.data?.message || "Failed to verify project.");
     } finally {
