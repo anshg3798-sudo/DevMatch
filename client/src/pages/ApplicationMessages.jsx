@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import DashboardLayout from "../components/dashboard/DashboardLayout";
-import StudentDashboardLayout from "../components/dashboard/StudentDashboardLayout";
 import { listConversations, openConversation, sendMessage } from "../services/messageService";
 
 export default function ApplicationMessages({ role }) {
@@ -9,7 +7,6 @@ export default function ApplicationMessages({ role }) {
   const selected = params.get("application");
   const [conversations, setConversations] = useState(null);
   const [listError, setListError] = useState("");
-  const Layout = role === "student" ? StudentDashboardLayout : DashboardLayout;
 
   useEffect(() => {
     let active = true;
@@ -36,7 +33,7 @@ export default function ApplicationMessages({ role }) {
 
   const conversation = conversations?.find(({ id }) => id === selected);
   return (
-    <Layout>
+    <>
       <h1 className="mb-6 text-3xl font-bold text-white">Messages</h1>
       <div className="grid gap-5 lg:grid-cols-[16rem_minmax(0,1fr)]">
         <nav aria-label="Application conversations" className="rounded-xl border border-zinc-800 bg-zinc-900 p-3 text-white">
@@ -54,7 +51,7 @@ export default function ApplicationMessages({ role }) {
         {selected ? <Thread key={selected} id={selected} role={role} title={conversation?.project} />
           : <p className="rounded-xl border border-zinc-800 p-5 text-zinc-400">Choose an application to open its conversation.</p>}
       </div>
-    </Layout>
+    </>
   );
 }
 

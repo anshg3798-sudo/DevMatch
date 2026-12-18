@@ -13,7 +13,6 @@ import {
 } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
-import DashboardLayout from "../components/dashboard/DashboardLayout";
 import { getMyProjects } from "../services/projectService";
 import {
   getApplicants,
@@ -216,17 +215,17 @@ function Applicants() {
 
   if (loading) {
     return (
-      <DashboardLayout>
+      <>
         <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3 text-zinc-400">
           <Loader2 className="h-8 w-8 animate-spin text-indigo-400" />
           <p>Loading applicants...</p>
         </div>
-      </DashboardLayout>
+      </>
     );
   }
 
   return (
-    <DashboardLayout>
+    <>
       <div className="mx-auto max-w-7xl space-y-8 px-4 py-6 sm:px-6 lg:px-8">
         {/* Page heading */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -565,7 +564,7 @@ function Applicants() {
           );
         })}
       </div>
-    </DashboardLayout>
+    </>
   );
 }
 

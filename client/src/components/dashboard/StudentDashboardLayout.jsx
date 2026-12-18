@@ -1,10 +1,12 @@
+import { Suspense } from "react";
+import { Outlet } from "react-router-dom";
 import StudentSidebar from "./StudentSidebar";
 import StudentNotifications from "./StudentNotifications";
 import MessageBadge from "./MessageBadge";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../context/session";
 
-const StudentDashboardLayout = ({ children }) => {
+const StudentDashboardLayout = () => {
   const { user } = useAuth();
   const name = user?.name || "Candidate";
   return (
@@ -37,7 +39,9 @@ const StudentDashboardLayout = ({ children }) => {
         {/* Page Content */}
 
         <main className="workspace-main mx-auto w-full max-w-[1440px] flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
-          {children}
+          <Suspense fallback={<p role="status" className="py-6 text-zinc-400">Loading page…</p>}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
     </div>

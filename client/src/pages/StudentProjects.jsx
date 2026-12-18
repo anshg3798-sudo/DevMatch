@@ -12,7 +12,6 @@ import {
 
 import { useNavigate } from "react-router-dom";
 
-import StudentDashboardLayout from "../components/dashboard/StudentDashboardLayout";
 
 import { getAllProjects } from "../services/projectService";
 
@@ -234,7 +233,7 @@ const StudentProjects = () => {
     experienceFilter !== "all";
 
   return (
-    <StudentDashboardLayout>
+    <>
       <div>
         <div>
           <h1 className="text-3xl font-bold text-white">
@@ -530,7 +529,7 @@ const StudentProjects = () => {
             </div>
           )}
       </div>
-    </StudentDashboardLayout>
+    </>
   );
 };
 

@@ -21,7 +21,6 @@ import {
   FolderGit2,
 } from "lucide-react";
 
-import StudentDashboardLayout from "../components/dashboard/StudentDashboardLayout";
 import ConnectGithub from "../components/auth/ConnectGithub";
 
 import {
@@ -387,14 +386,14 @@ const StudentProfile = () => {
 
   if (loading) {
     return (
-      <StudentDashboardLayout>
+      <>
         <div className="flex min-h-[60vh] items-center justify-center">
           <div className="flex items-center gap-3 text-zinc-400">
             <Loader2 size={24} className="animate-spin" />
             Loading profile...
           </div>
         </div>
-      </StudentDashboardLayout>
+      </>
     );
   }
 
@@ -403,7 +402,7 @@ const StudentProfile = () => {
   // --------------------------------------------------
 
   return (
-    <StudentDashboardLayout>
+    <>
       <div className="mx-auto max-w-6xl">
         {/* HEADER */}
 
@@ -1109,7 +1108,7 @@ const StudentProfile = () => {
           </button>
         </div>
       </div>
-    </StudentDashboardLayout>
+    </>
   );
 };
 

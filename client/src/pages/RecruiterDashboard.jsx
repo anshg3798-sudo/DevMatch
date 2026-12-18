@@ -8,7 +8,6 @@ import {
 
 } from "lucide-react";
 
-import DashboardLayout from "../components/dashboard/DashboardLayout";
 import StatsCard from "../components/dashboard/StatsCard";
 import RecentProjects from "../components/dashboard/RecentProjects";
 import QuickActions from "../components/dashboard/QuickActions";
@@ -78,7 +77,7 @@ const [loadingStats, setLoadingStats] = useState(true);
 ];
 
   return (
-    <DashboardLayout>
+    <>
  {failed&&<p role="alert" className="text-red-400">Could not load dashboard statistics.</p>}
       {/* Page Heading */}
 
@@ -113,7 +112,7 @@ const [loadingStats, setLoadingStats] = useState(true);
 
         <QuickActions />
       </div>
-    </DashboardLayout>
+    </>
   );
 };
 

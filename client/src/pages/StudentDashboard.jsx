@@ -13,7 +13,6 @@ import {
 
 import { useNavigate } from "react-router-dom";
 
-import StudentDashboardLayout from "../components/dashboard/StudentDashboardLayout";
 
 import { getStudentStats } from "../services/projectService";
 
@@ -83,7 +82,7 @@ const StudentDashboard = () => {
   ];
 
   return (
-    <StudentDashboardLayout>
+    <>
       {/* Page Heading */}
 
       <div>
@@ -261,7 +260,7 @@ const StudentDashboard = () => {
           </div>
         </section>
       </div>
-    </StudentDashboardLayout>
+    </>
   );
 };
 

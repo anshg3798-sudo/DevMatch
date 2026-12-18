@@ -1,13 +1,12 @@
 import { ArrowLeft } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
-import DashboardLayout from "../components/dashboard/DashboardLayout";
 import CreateProjectForm from "../components/project/CreateProjectForm";
 const CreateProject = () => {
   const navigate = useNavigate();
 
   return (
-    <DashboardLayout>
+    <>
       <div className="mx-auto max-w-4xl">
 
         {/* Back Button */}
@@ -40,7 +39,7 @@ const CreateProject = () => {
 
       </div>
 
-    </DashboardLayout>
+    </>
   );
 };
 

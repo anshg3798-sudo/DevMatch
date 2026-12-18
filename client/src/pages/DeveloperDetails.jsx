@@ -18,7 +18,6 @@ import {
   FolderGit2,
 } from "lucide-react";
 
-import DashboardLayout from "../components/dashboard/DashboardLayout";
 
 import { getDeveloperById } from "../services/userService";
 
@@ -50,7 +49,7 @@ const DeveloperDetails = () => {
 
   if (loading) {
     return (
-      <DashboardLayout>
+      <>
         <div className="flex min-h-[60vh] items-center justify-center">
           <div className="flex items-center gap-3 text-zinc-400">
             <Loader2
@@ -60,7 +59,7 @@ const DeveloperDetails = () => {
             Loading developer profile...
           </div>
         </div>
-      </DashboardLayout>
+      </>
     );
   }
 
@@ -70,7 +69,7 @@ const DeveloperDetails = () => {
 
   if (error) {
     return (
-      <DashboardLayout>
+      <>
         <div className="mt-8">
           <button
             onClick={() =>
@@ -87,7 +86,7 @@ const DeveloperDetails = () => {
             <p>{error}</p>
           </div>
         </div>
-      </DashboardLayout>
+      </>
     );
   }
 
@@ -97,18 +96,18 @@ const DeveloperDetails = () => {
 
   if (!developer) {
     return (
-      <DashboardLayout>
+      <>
         <div className="mt-8 text-center">
           <p className="text-zinc-500">
             Developer not found.
           </p>
         </div>
-      </DashboardLayout>
+      </>
     );
   }
 
   return (
-    <DashboardLayout>
+    <>
 
       {/* ========================================= */}
       {/* BACK */}
@@ -601,7 +600,7 @@ const DeveloperDetails = () => {
 
       </div>
 
-    </DashboardLayout>
+    </>
   );
 };
 

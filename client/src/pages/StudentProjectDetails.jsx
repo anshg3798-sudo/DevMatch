@@ -16,7 +16,6 @@ import {
   useParams,
 } from "react-router-dom";
 
-import StudentDashboardLayout from "../components/dashboard/StudentDashboardLayout";
 
 import { getProjectById } from "../services/projectService";
 
@@ -99,7 +98,7 @@ const StudentProjectDetails = () => {
 
   if (loading) {
     return (
-      <StudentDashboardLayout>
+      <>
         <div className="flex min-h-[60vh] items-center justify-center text-zinc-400">
           <div className="flex items-center gap-3">
             <Loader2
@@ -109,13 +108,13 @@ const StudentProjectDetails = () => {
             Loading project...
           </div>
         </div>
-      </StudentDashboardLayout>
+      </>
     );
   }
 
   if (error && !project) {
     return (
-      <StudentDashboardLayout>
+      <>
         <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4">
           <p className="text-red-400">
             {error}
@@ -130,7 +129,7 @@ const StudentProjectDetails = () => {
             Back to Projects
           </button>
         </div>
-      </StudentDashboardLayout>
+      </>
     );
   }
 
@@ -139,7 +138,7 @@ const StudentProjectDetails = () => {
   }
 
   return (
-    <StudentDashboardLayout>
+    <>
       <div className="max-w-5xl">
         {/* Back */}
 
@@ -322,7 +321,7 @@ const StudentProjectDetails = () => {
 
         </div>
       </div>
-    </StudentDashboardLayout>
+    </>
   );
 };
 

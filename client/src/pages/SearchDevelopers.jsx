@@ -10,7 +10,6 @@ import {
   ExternalLink,
 } from "lucide-react";
 
-import DashboardLayout from "../components/dashboard/DashboardLayout";
 
 import { searchDevelopers } from "../services/userService";
 
@@ -85,7 +84,7 @@ const SearchDevelopers = () => {
     return experienceMatch && availabilityMatch && skillMatch;
   });
   return (
-    <DashboardLayout>
+    <>
       {/* Header */}
 
       <div>
@@ -351,7 +350,7 @@ const SearchDevelopers = () => {
           ))}
         </div>
       )}
-    </DashboardLayout>
+    </>
   );
 };
 

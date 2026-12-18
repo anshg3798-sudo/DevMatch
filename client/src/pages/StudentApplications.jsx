@@ -11,7 +11,6 @@ import {
 
 import { Link, useNavigate } from "react-router-dom";
 
-import StudentDashboardLayout from "../components/dashboard/StudentDashboardLayout";
 import { getMyApplications } from "../services/applicationService";
 
 const StudentApplications = () => {
@@ -76,7 +75,7 @@ const StudentApplications = () => {
 
   if (loading) {
     return (
-      <StudentDashboardLayout>
+      <>
         <div className="flex min-h-[60vh] items-center justify-center">
           <div className="flex items-center gap-3 text-zinc-400">
             <Loader2
@@ -87,12 +86,12 @@ const StudentApplications = () => {
             <span>Loading your applications...</span>
           </div>
         </div>
-      </StudentDashboardLayout>
+      </>
     );
   }
 
   return (
-    <StudentDashboardLayout>
+    <>
       {/* Header */}
 
       <div>
@@ -354,7 +353,7 @@ const StudentApplications = () => {
           })}
         </div>
       )}
-    </StudentDashboardLayout>
+    </>
   );
 };
 

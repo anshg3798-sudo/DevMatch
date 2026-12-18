@@ -16,7 +16,6 @@ import {
 
 } from "lucide-react";
 
-import DashboardLayout from "../components/dashboard/DashboardLayout";
 
 import { updateApplicationStatus,getApplicationById } from "../services/applicationService";
 
@@ -122,7 +121,7 @@ const ApplicantReview = () => {
 
   if (loading) {
     return (
-      <DashboardLayout>
+      <>
         <div className="flex min-h-[60vh] items-center justify-center">
           <div className="flex items-center gap-3 text-zinc-400">
             <Loader2
@@ -133,7 +132,7 @@ const ApplicantReview = () => {
             <span>Loading applicant...</span>
           </div>
         </div>
-      </DashboardLayout>
+      </>
     );
   }
 
@@ -143,7 +142,7 @@ const ApplicantReview = () => {
 
   if (error || !application) {
     return (
-      <DashboardLayout>
+      <>
         <div className="p-8">
           <button
             onClick={() =>
@@ -160,7 +159,7 @@ const ApplicantReview = () => {
             {error || "Applicant not found."}
           </div>
         </div>
-      </DashboardLayout>
+      </>
     );
   }
 
@@ -199,7 +198,7 @@ const githubProjects = studentProjects.filter(
   // =========================================================
 
   return (
-    <DashboardLayout>
+    <>
       <div className="p-8">
 
         {/* ================================================= */}
@@ -706,7 +705,7 @@ const githubProjects = studentProjects.filter(
         </div>
 
       </div>
-    </DashboardLayout>
+    </>
   );
 };
 

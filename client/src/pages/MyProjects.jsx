@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { Plus, FolderOpen, Loader2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
-import DashboardLayout from "../components/dashboard/DashboardLayout";
 import ProjectCard from "../components/project/ProjectCard";
 
 import { getMyProjects } from "../services/projectService";
@@ -41,7 +40,7 @@ const MyProjects = () => {
   }, []);
 
   return (
-    <DashboardLayout>
+    <>
 
       {/* Header */}
 
@@ -137,7 +136,7 @@ const MyProjects = () => {
         </div>
       )}
 
-    </DashboardLayout>
+    </>
   );
 };
 

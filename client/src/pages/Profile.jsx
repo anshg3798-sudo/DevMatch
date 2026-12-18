@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import DashboardLayout from "../components/dashboard/DashboardLayout";
 import RecruiterCard from "../components/RecruiterCard";
 import EmailCode from "../components/auth/EmailCode";
 import { useAuth } from "../context/session";
@@ -98,8 +97,8 @@ export default function Profile() {
       .catch(() => { if (active) setFailed(true); });
     return () => { active = false; };
   }, []);
-  return <DashboardLayout>
+  return <>
     {initial ? <Editor initial={initial} /> :
       <p role="status" className="text-zinc-300">{failed ? "Could not load your profile. Refresh to retry." : "Loading profile..."}</p>}
-  </DashboardLayout>;
+  </>;
 }
