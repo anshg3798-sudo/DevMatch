@@ -10,17 +10,17 @@ const DashboardHeader = () => {
   const firstLetter = userName.charAt(0).toUpperCase();
 
   return (
-    <header className="flex items-center justify-between border-b border-zinc-800 bg-zinc-950 px-3 sm:px-6 py-5">
+    <header className="flex items-center justify-between border-b border-zinc-800 bg-zinc-950 px-3 sm:px-6 py-3">
       
       {/* Left */}
       <div className="min-w-0 truncate">
         <p className="text-sm text-zinc-400">
-          Welcome back,
+          Recruiter account
         </p>
 
-        <h1 className="mt-1 truncate text-xl font-semibold text-white">
+        <p className="mt-0.5 truncate text-sm font-medium text-white">
           {userName}
-        </h1>
+        </p>
       </div>
 
       {/* Right */}
@@ -28,7 +28,7 @@ const DashboardHeader = () => {
         
         <MessageBadge key={user?.id} role="recruiter" />
 
-        <Link to="/recruiter/profile" aria-label="My profile" title="My profile" className="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-500 font-semibold text-white hover:bg-indigo-400 focus-visible:ring-2 focus-visible:ring-indigo-300">
+        <Link to="/recruiter/profile" aria-label="My profile" title="My profile" className="flex h-9 w-9 items-center justify-center rounded-full bg-indigo-500 font-semibold text-white hover:bg-indigo-400 focus-visible:ring-2 focus-visible:ring-indigo-300">
           {firstLetter}
         </Link>
 

@@ -1,29 +1,13 @@
 import HeroContent from "./HeroContent";
 import HeroDashboard from "./HeroDashboard";
 
-function Hero() {
+export default function Hero() {
   return (
-    <section className="relative min-h-screen overflow-hidden bg-slate-950 text-white">
-
-      {/* Background Blur - Top */}
-      <div className="absolute left-0 top-0 h-96 w-96 rounded-full bg-violet-600/20 blur-3xl" />
-
-      {/* Background Blur - Bottom */}
-      <div className="absolute bottom-0 right-0 h-96 w-96 rounded-full bg-cyan-500/20 blur-3xl" />
-
-      {/* Main Container */}
-      <div className="relative mx-auto flex min-h-screen max-w-7xl flex-col items-center justify-between gap-20 px-6 pt-12 pb-20 lg:flex-row lg:px-8">
-
-        {/* Left Side */}
+    <section className="border-b border-slate-800 bg-slate-950 text-white">
+      <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 py-20 lg:grid-cols-[0.9fr_1.1fr] lg:px-8 lg:py-28">
         <HeroContent />
-
-        {/* Right Side */}
         <HeroDashboard />
-
       </div>
-
     </section>
   );
 }
-
-export default Hero;

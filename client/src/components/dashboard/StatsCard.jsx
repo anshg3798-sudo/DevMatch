@@ -1,39 +1,12 @@
-import { ArrowUpRight } from "lucide-react";
-
-const StatsCard = ({
-  title,
-  value,
-  description,
-  icon: Icon,
-}) => {
+export default function StatsCard({ title, value, description, icon: Icon }) {
   return (
-    <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5 transition hover:border-zinc-700">
-      <div className="flex items-start justify-between">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-400">
-          <Icon size={20} />
-        </div>
-
-        <ArrowUpRight
-          size={18}
-          className="text-zinc-600"
-        />
+    <div className="border-b border-zinc-800 p-5 sm:border-r sm:last:border-r-0">
+      <div className="flex items-center gap-2 text-sm font-medium text-zinc-400">
+        <Icon size={16} className="text-indigo-400" />
+        {title}
       </div>
-
-      <div className="mt-5">
-        <p className="text-sm text-zinc-400">
-          {title}
-        </p>
-
-        <h3 className="mt-1 text-3xl font-bold text-white">
-          {value}
-        </h3>
-
-        <p className="mt-2 text-xs text-zinc-500">
-          {description}
-        </p>
-      </div>
+      <p className="mt-3 text-3xl font-semibold tabular-nums text-white">{value}</p>
+      <p className="mt-2 text-xs text-zinc-400">{description}</p>
     </div>
   );
-};
-
-export default StatsCard;
+}

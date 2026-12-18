@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   FolderKanban,
   Activity,
@@ -81,19 +82,19 @@ const [loadingStats, setLoadingStats] = useState(true);
  {failed&&<p role="alert" className="text-red-400">Could not load dashboard statistics.</p>}
       {/* Page Heading */}
 
-      <div>
-        <h1 className="text-3xl font-bold text-white">
-          Recruiter Dashboard
-        </h1>
-
-        <p className="mt-2 text-zinc-400">
-          Manage your projects and find the best developers.
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-semibold text-white">Recruiter Dashboard</h1>
+          <p className="mt-2 text-zinc-400">Track open projects and review incoming applications.</p>
+        </div>
+        <Link to="/recruiter/create-project" className="rounded-md bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500">
+          Create project
+        </Link>
       </div>
 
       {/* Stats */}
 
-      <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-8 grid overflow-hidden rounded-lg border border-zinc-800 bg-zinc-900/60 sm:grid-cols-2 xl:grid-cols-4">
         {stats.map((stat) => (
           <StatsCard
             key={stat.title}
@@ -107,7 +108,7 @@ const [loadingStats, setLoadingStats] = useState(true);
 
       {/* Dashboard Content */}
 
-      <div className="mt-8 grid gap-8 xl:grid-cols-[1fr_340px]">
+      <div className="mt-8 grid items-start gap-6 xl:grid-cols-[1fr_300px]">
         <RecentProjects />
 
         <QuickActions />

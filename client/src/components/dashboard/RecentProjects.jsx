@@ -11,7 +11,7 @@ export default function RecentProjects() {
         if (active) {
           setProjects(projects.slice(0, 3));
           setMessage(
-            projects.length ? "" : "Your latest projects will appear here.",
+            projects.length ? "" : "You have no projects yet. Create a project to begin receiving applications.",
           );
         }
       })
@@ -23,9 +23,9 @@ export default function RecentProjects() {
     };
   }, []);
   return (
-    <section className="mt-8 rounded-2xl border border-zinc-800 bg-zinc-900 p-5 text-white">
+    <section className="rounded-lg border border-zinc-800 bg-zinc-900 p-5 text-white">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-xl font-semibold">Recent projects</h2>
+        <h2 className="text-base font-semibold">Recent projects</h2>
         <Link className="text-indigo-300" to="/recruiter/projects">
           View all
         </Link>

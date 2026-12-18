@@ -52,3 +52,21 @@
 main :where(input,select,textarea) {max-width:100%}
 @media(max-width: 640px){ main :where(.flex > *, .grid > *) {min-width:0} main :where(.flex.justify-between){flex-wrap:wrap;row-gap:.75rem} }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Shared workspace geometry and keyboard interaction. */
+.workspace-main :where(.rounded-2xl, .rounded-3xl) {
+  border-radius: 0.625rem;
+}
+.workspace-main :where(.rounded-xl) {
+  border-radius: 0.375rem;
+}
+.workspace-main :where(h1, h2, h3) {
+  letter-spacing: -0.02em;
+}
+.workspace-main :where(h1.text-3xl) {
+  font-weight: 600;
+}
+:where(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid #818cf8;
+  outline-offset: 3px;
+}

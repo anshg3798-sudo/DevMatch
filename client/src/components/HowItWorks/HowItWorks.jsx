@@ -1,44 +1,27 @@
-import SectionHeading from "../shared/SectionHeading";
-import RequirementsPanel from "./RequirementsPanel";
-import MatchingEngine from "./MatchingEngine";
-import CandidateResults from "./CandidateResults";
-import FlowArrow from "./FlowArrow";
+import { Link } from "react-router-dom";
 
-const HowItWorks = () => {
+const steps = [
+  { title: "Define the requirements", description: "Choose the skills, experience and weekly availability your project needs. Set the importance of each matching criterion." },
+  { title: "Review the match ranking", description: "DevMatch scores applications against your priorities and shows the factors behind each match." },
+  { title: "Make your decision", description: "Open developer profiles, review their experience and GitHub work, and manage applications from your recruiter workspace." },
+];
+
+export default function HowItWorks() {
   return (
-    <section id="how-it-works" className="border-t border-zinc-900 bg-zinc-50 py-16 lg:py-20">
-      <div className="mx-auto max-w-7xl px-6">
-
-        <SectionHeading
-          badge="How It Works"
-          title="How DevMatch Matches Developers"
-          description="A transparent and customizable matching process designed to build stronger software teams."
-        />
-
-        <div
-          className="
-            mt-14
-            grid
-            items-center
-            gap-8
-            xl:gap-4 xl:grid-cols-[minmax(0,1fr)_40px_minmax(0,1.35fr)_40px_minmax(0,1fr)]
-            lg:justify-center
-          "
-        >
-          <RequirementsPanel />
-
-          <FlowArrow />
-
-          <MatchingEngine />
-
-          <FlowArrow />
-
-          <CandidateResults />
-        </div>
-
+    <section id="how-it-works" className="scroll-mt-20 bg-zinc-50 py-16 text-zinc-900 sm:py-20">
+      <div className="mx-auto max-w-7xl px-6 lg:px-8">
+        <h2 className="text-3xl font-semibold tracking-tight">How matching works</h2>
+        <ol className="mt-10 grid gap-8 md:grid-cols-3">
+          {steps.map((step, index) => (
+            <li key={step.title} className="border-t border-zinc-300 pt-5">
+              <span className="text-sm font-semibold tabular-nums text-indigo-600">0{index + 1}</span>
+              <h3 className="mt-3 text-lg font-semibold">{step.title}</h3>
+              <p className="mt-2 text-sm leading-7 text-zinc-600">{step.description}</p>
+            </li>
+          ))}
+        </ol>
+        <Link to="/signup" className="mt-9 inline-block rounded-md bg-indigo-600 px-5 py-3 text-sm font-semibold text-white hover:bg-indigo-700">Get started</Link>
       </div>
     </section>
   );
-};
-
-export default HowItWorks;
+}

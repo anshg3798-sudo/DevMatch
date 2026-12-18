@@ -55,16 +55,16 @@ const Sidebar = () => {
   };
 
   return (
-    <aside className="sticky top-0 flex h-screen overflow-y-auto w-14 md:w-64 shrink-0 flex-col border-r border-zinc-800 bg-zinc-950">
+    <aside className="sticky top-0 flex h-screen overflow-y-auto w-14 md:w-56 shrink-0 flex-col border-r border-zinc-800 bg-zinc-950">
       {/* Logo */}
 
-      <div className="border-b border-zinc-800 p-6 hidden md:block">
-        <h1 className="text-2xl font-bold text-white">
+      <div className="border-b border-zinc-800 p-5 hidden md:block">
+        <h1 className="text-xl font-semibold tracking-tight text-white">
           Dev<span className="text-indigo-500">Match</span>
         </h1>
 
         <p className="mt-1 text-sm text-zinc-400">
-          Recruiter Panel
+          Recruiter workspace
         </p>
       </div>
 
@@ -79,14 +79,14 @@ const Sidebar = () => {
               key={item.title} title={item.title}
               to={item.path}
               className={({ isActive }) =>
-                `mb-2 flex items-center gap-3 rounded-xl justify-center md:justify-start md:px-4 py-3 transition-all ${
+                `mb-1 flex items-center gap-3 rounded-md justify-center md:justify-start md:px-3 py-2.5 transition-all ${
                   isActive
-                    ? "bg-indigo-500/10 text-indigo-400"
+                    ? "border-l-2 border-indigo-400 bg-indigo-500/10 text-indigo-300"
                     : "text-zinc-400 hover:bg-zinc-900 hover:text-white"
                 }`
               }
             >
-              <Icon size={20} />
+              <Icon size={18} />
 
               <span className="sr-only md:not-sr-only">{item.title}</span>
             </NavLink>
@@ -99,7 +99,7 @@ const Sidebar = () => {
       <div className="border-t border-zinc-800 p-1 md:p-4">
         <button
           onClick={handleLogout}
-          className="flex w-full items-center gap-3 rounded-xl justify-center md:justify-start md:px-4 py-3 text-red-400 transition hover:bg-red-500/10"
+          className="flex w-full items-center gap-3 rounded-xl justify-center md:justify-start md:px-3 py-2.5 text-red-400 transition hover:bg-red-500/10"
         >
           <LogOut size={20} />
 

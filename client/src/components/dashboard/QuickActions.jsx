@@ -39,11 +39,11 @@ const QuickActions = () => {
 
   return (
     <section>
-      <h2 className="text-xl font-semibold text-white">
-        Quick Actions
+      <h2 className="text-base font-semibold text-white">
+        Recruiting tools
       </h2>
 
-      <div className="mt-4 space-y-3">
+      <div className="mt-4 divide-y divide-zinc-800 border-y border-zinc-800">
         {actions.map((action) => {
           const Icon = action.icon;
 
@@ -51,9 +51,9 @@ const QuickActions = () => {
             <button
               key={action.title}
               onClick={() => navigate(action.path)}
-              className="flex w-full items-center gap-4 rounded-xl border border-zinc-800 bg-zinc-900 p-4 text-left transition hover:border-indigo-500/40 hover:bg-zinc-800"
+              className="flex w-full items-center gap-4 px-2 py-3 text-left transition hover:bg-zinc-900"
             >
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-400">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center text-indigo-400">
                 <Icon size={20} />
               </div>
 
@@ -62,7 +62,7 @@ const QuickActions = () => {
                   {action.title}
                 </p>
 
-                <p className="mt-1 text-sm text-zinc-500">
+                <p className="mt-1 text-sm text-zinc-400">
                   {action.description}
                 </p>
               </div>

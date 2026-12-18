@@ -1,34 +1,20 @@
-const AuthLayout = ({ children }) => {
-  return (
-    <div className="relative flex min-h-screen items-center justify-center py-8 overflow-hidden bg-zinc-950 px-6">
-      {/* Background Glow */}
-      <div className="absolute inset-0">
-        <div className="absolute left-1/2 top-0 h-96 w-96 -translate-x-1/2 rounded-full bg-indigo-600/20 blur-3xl" />
-        <div className="absolute bottom-0 right-0 h-80 w-80 rounded-full bg-violet-600/10 blur-3xl" />
-      </div>
+import { Link } from "react-router-dom";
 
-      {/* Content */}
-      <div className="relative z-10 flex w-full max-w-md flex-col items-center">
-        {/* Logo */}
-        <div className="mb-8 text-center">
-          <h1 className="text-4xl font-bold text-white">
-            Dev<span className="text-indigo-400">Match</span>
-          </h1>
-
-          <p className="mt-3 text-sm text-zinc-400">
-            Find a project or build your team.
-          </p>
-        </div>
-
-        {children}
-<a href="/privacy" target="_blank" rel="noopener" className="mt-6 text-sm text-indigo-300 underline">Privacy and terms of use</a>
-
-        <p className="mt-8 text-sm text-zinc-500">
-          © 2026 DevMatch. All rights reserved.
-        </p>
-      </div>
+const AuthLayout = ({ children }) => (
+  <div className="min-h-screen bg-zinc-950 px-6 py-8 text-white">
+    <header className="mx-auto flex max-w-7xl items-center justify-between border-b border-zinc-800 pb-5">
+      <Link to="/" className="text-xl font-semibold tracking-tight">
+        Dev<span className="text-indigo-400">Match</span>
+      </Link>
+      <Link to="/" className="text-sm text-zinc-400 hover:text-white">Back to home</Link>
+    </header>
+    <div className="mx-auto mt-10 w-full max-w-md sm:mt-16">
+      {children}
+      <footer className="mt-8 flex justify-center">
+        <Link to="/privacy" className="text-sm text-zinc-400 underline underline-offset-4 hover:text-white">Privacy and terms of use</Link>
+      </footer>
     </div>
-  );
-};
+  </div>
+);
 
 export default AuthLayout;

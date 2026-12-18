@@ -9,7 +9,7 @@ const DashboardLayout = ({ children }) => {
       <div className="flex min-w-0 flex-1 flex-col">
         <DashboardHeader />
 
-        <main className="flex-1 overflow-y-auto p-3 sm:p-6">
+        <main className="workspace-main mx-auto w-full max-w-[1440px] flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
           {children}
         </main>
       </div>

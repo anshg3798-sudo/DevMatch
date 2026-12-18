@@ -111,7 +111,7 @@ const SearchDevelopers = () => {
           <input
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search by name or skill..."
+            aria-label="Search by name or skill" placeholder="Search by name or skill..."
             className="w-full rounded-xl border border-zinc-800 bg-zinc-900 py-3.5 pl-12 pr-4 text-white outline-none transition placeholder:text-zinc-600 focus:border-indigo-500"
           />
         </div>
@@ -123,7 +123,7 @@ const SearchDevelopers = () => {
           Search
         </button>
 
-        {search && (
+        {(search || minExperience || minAvailability || skillFilter) && (
           <button
             type="button"
             onClick={handleClear}
@@ -140,6 +140,7 @@ const SearchDevelopers = () => {
         <input
           type="number"
           min="0"
+          aria-label="Minimum experience (years)"
           placeholder="Minimum experience (years)"
           value={minExperience}
           onChange={(e) => setMinExperience(e.target.value)}
@@ -150,6 +151,7 @@ const SearchDevelopers = () => {
         <input
           type="number"
           min="0"
+          aria-label="Minimum availability (hours per week)"
           placeholder="Minimum availability (hrs/week)"
           value={minAvailability}
           onChange={(e) => setMinAvailability(e.target.value)}
@@ -159,6 +161,7 @@ const SearchDevelopers = () => {
         {/* Skill */}
         <input
           type="text"
+          aria-label="Filter by skill"
           placeholder="Filter by skill..."
           value={skillFilter}
           onChange={(e) => setSkillFilter(e.target.value)}
@@ -168,7 +171,7 @@ const SearchDevelopers = () => {
       {/* Error */}
 
       {error && (
-        <div className="mt-6 flex items-center gap-3 rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-red-400">
+        <div className="mt-4 flex items-center gap-3 rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-red-400">
           <AlertCircle size={20} />
 
           <p>{error}</p>
@@ -198,7 +201,7 @@ const SearchDevelopers = () => {
 
       {/* Empty */}
 
-      {!loading && !error && developers.length === 0 && (
+      {!loading && !error && filteredDevelopers.length === 0 && (
         <div className="mt-8 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-10 text-center">
           <Users size={42} className="mx-auto text-zinc-600" />
 
@@ -214,12 +217,12 @@ const SearchDevelopers = () => {
 
       {/* Developers */}
 
-      {!loading && !error && developers.length > 0 && (
-        <div className="mt-6 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+      {!loading && !error && filteredDevelopers.length > 0 && (
+        <div className="mt-4 grid divide-y divide-zinc-800 overflow-hidden rounded-lg border border-zinc-800">
           {filteredDevelopers.map((developer) => (
             <div
               key={developer._id}
-              className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6 transition hover:border-indigo-500/30"
+              className="grid gap-4 bg-zinc-900/60 p-4 md:grid-cols-2 xl:grid-cols-[minmax(150px,1fr)_minmax(180px,1fr)_minmax(200px,1.2fr)] xl:items-start"
             >
               {/* Developer header */}
 
@@ -241,7 +244,7 @@ const SearchDevelopers = () => {
 
               {/* Skills */}
 
-              <div className="mt-6">
+              <div className="mt-4">
                 <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">
                   Skills
                 </p>
@@ -265,9 +268,9 @@ const SearchDevelopers = () => {
               </div>
               {/* Developer Stats */}
 
-              <div className="mt-6 grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-x-4 gap-y-3">
                 {/* Experience */}
-                <div className="rounded-xl border border-zinc-800 bg-zinc-950/50 p-3">
+                <div className="border-l border-zinc-700 pl-3">
                   <p className="text-xs text-zinc-500">Experience</p>
 
                   <p className="mt-1 text-sm font-semibold text-white">
@@ -276,7 +279,7 @@ const SearchDevelopers = () => {
                 </div>
 
                 {/* Availability */}
-                <div className="rounded-xl border border-zinc-800 bg-zinc-950/50 p-3">
+                <div className="border-l border-zinc-700 pl-3">
                   <p className="text-xs text-zinc-500">Availability</p>
 
                   <p className="mt-1 text-sm font-semibold text-white">
@@ -285,7 +288,7 @@ const SearchDevelopers = () => {
                 </div>
 
                 {/* Communication */}
-                <div className="rounded-xl border border-zinc-800 bg-zinc-950/50 p-3">
+                <div className="border-l border-zinc-700 pl-3">
                   <p className="text-xs text-zinc-500">Communication</p>
 
                   <p className="mt-1 text-sm font-semibold text-white">
@@ -294,7 +297,7 @@ const SearchDevelopers = () => {
                 </div>
 
                 {/* Projects */}
-                <div className="rounded-xl border border-zinc-800 bg-zinc-950/50 p-3">
+                <div className="border-l border-zinc-700 pl-3">
                   <p className="text-xs text-zinc-500">Projects</p>
 
                   <p className="mt-1 text-sm font-semibold text-white">
@@ -306,7 +309,7 @@ const SearchDevelopers = () => {
 
               {/* Developer links */}
 
-              <div className="mt-6 flex flex-wrap gap-3 border-t border-zinc-800 pt-5">
+              <div className="flex flex-wrap gap-3 border-t border-zinc-800 pt-3 md:col-span-2 xl:col-span-3">
                 {developer.github && (
                   <a
                     href={developer.github}
