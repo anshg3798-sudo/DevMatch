@@ -78,7 +78,8 @@ const getAllProjects = async (req, res) => {
   try {
     const projects = await Project.find()
       .populate("createdBy", "name")
-      .sort({ createdAt: -1 });
+      .sort({ createdAt: -1 })
+      .lean();
 
     res.status(200).json({
       success: true,
@@ -237,7 +238,7 @@ const getRecruiterStats = async (req, res) => {
     // Get all projects created by this recruiter
     const projects = await Project.find({
       createdBy: recruiterId,
-    }).select("_id status");
+    }).select("_id status").lean();
 
     const projectIds = projects.map((project) => project._id);
 
@@ -252,16 +253,16 @@ const getRecruiterStats = async (req, res) => {
     ).length;
 
     // Get applications for recruiter's projects
-    const applications = await Application.find({
-      project: { $in: projectIds },
-    }).select("status");
-
-    const totalApplications = applications.length;
-
-    // Accepted applications = developers hired
-    const developersHired = applications.filter(
-      (application) => application.status === "Accepted",
-    ).length;
+    const [counts] = await Application.aggregate([
+      { $match: { project: { $in: projectIds } } },
+      { $group: {
+        _id: null,
+        total: { $sum: 1 },
+        accepted: { $sum: { $cond: [{ $eq: ["$status", "Accepted"] }, 1, 0] } },
+      } },
+    ]);
+    const totalApplications = counts?.total || 0;
+    const developersHired = counts?.accepted || 0;
 
     res.status(200).json({
       success: true,
@@ -279,7 +280,29 @@ const getRecruiterStats = async (req, res) => {
     });
   }
 };
+const getStudentStats = async (req, res) => {
+  try {
+    const applications = await Application.find({ student: req.user.id })
+      .select("project status").lean();
+    const projects = await Project.countDocuments({
+      status: { $ne: "closed" },
+      _id: { $nin: applications.map((application) => application.project) },
+    });
+    res.status(200).json({
+      success: true,
+      stats: {
+        projects,
+        applications: applications.length,
+        accepted: applications.filter((application) => application.status === "Accepted").length,
+        pending: applications.filter((application) => !application.status || application.status === "Pending").length,
+      },
+    });
+  } catch {
+    res.status(500).json({ message: "Could not load dashboard statistics." });
+  }
+};
 module.exports = {
+  getStudentStats,
   createProject,
   getAllProjects,
   getMyProjects,

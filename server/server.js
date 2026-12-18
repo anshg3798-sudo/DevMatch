@@ -28,7 +28,7 @@ async function main() {
   await Promise.all(
     Object.values(mongoose.models).map((model) => model.init()),
   );
-  const server = app.listen(PORT, (error) => {
+  const server = app.listen(PORT, "0.0.0.0", (error) => {
     if (error) {
       console.error("API startup failed", error.code);
       process.exit(1);

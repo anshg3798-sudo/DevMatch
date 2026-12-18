@@ -21,7 +21,10 @@ export default function StudentNotifications({ studentId }) {
 
   useEffect(() => {
     let active = true;
+    let refreshing = false;
     async function refresh() {
+      if (refreshing || document.hidden) return;
+      refreshing = true;
       try {
         const { applications } = await getMyApplications();
         if (!active) return;
@@ -31,13 +34,16 @@ export default function StudentNotifications({ studentId }) {
       } catch {
         if (active) setError(true);
       } finally {
+        refreshing = false;
         if (active) setLoaded(true);
       }
     }
+    document.addEventListener("visibilitychange", refresh);
     void refresh();
     const timer = window.setInterval(refresh, 30_000);
     return () => {
       active = false;
+      document.removeEventListener("visibilitychange", refresh);
       window.clearInterval(timer);
     };
   }, [studentId]);

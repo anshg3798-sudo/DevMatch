@@ -4,7 +4,7 @@
   "description": "",
   "main": "server.js",
   "scripts": {
-    "test": "node --test smoke.test.js verification.test.js recruiter.test.js mail.test.js github.test.js",
+    "test": "node --test smoke.test.js verification.test.js recruiter.test.js mail.test.js github.test.js performance.test.js",
     "start": "node server.js",
     "dev": "node --watch server.js",
     "mail:check": "node check-mail.js",

@@ -15,8 +15,8 @@ import { useNavigate } from "react-router-dom";
 
 import StudentDashboardLayout from "../components/dashboard/StudentDashboardLayout";
 
-import { getAllProjects } from "../services/projectService";
-import { getMyApplications } from "../services/applicationService";
+import { getStudentStats } from "../services/projectService";
+
 
 const StudentDashboard = () => {
   const navigate = useNavigate();
@@ -37,33 +37,8 @@ const StudentDashboard = () => {
         setLoading(true);
         setError("");
 
-        const [projectData, applicationData] =
-          await Promise.all([
-            getAllProjects(),
-            getMyApplications(),
-          ]);
-
-        const projects = projectData.projects || [];
-        const applications =
-          applicationData.applications || [];
-
-        const accepted = applications.filter(
-          (application) =>
-            application.status === "Accepted"
-        ).length;
-
-        const pending = applications.filter(
-          (application) =>
-            !application.status ||
-            application.status === "Pending"
-        ).length;
-
-        setStats({
-          projects: projects.filter(p=>p.status!=="closed" && !applications.some(a=>(a.project?._id||a.project)===p._id)).length,
-          applications: applications.length,
-          accepted,
-          pending,
-        });
+        const { stats } = await getStudentStats();
+        setStats(stats);
       } catch (error) {
         console.error(
           "Failed to load dashboard data:", error?.name);

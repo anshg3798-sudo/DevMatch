@@ -7,19 +7,26 @@ export default function MessageBadge({ role }) {
   const [unread, setUnread] = useState(0);
   useEffect(() => {
     let active = true;
+    let refreshing = false;
     async function refresh() {
+      if (refreshing || document.hidden) return;
+      refreshing = true;
       try {
         const conversations = await listConversations();
         if (active) setUnread(conversations.reduce((count, conversation) => count + conversation.unread, 0));
       } catch {
         // Keep the last count until the next refresh.
+      } finally {
+        refreshing = false;
       }
     }
+    document.addEventListener("visibilitychange", refresh);
     void refresh();
     const timer = window.setInterval(refresh, 15_000);
     window.addEventListener("devmatch:conversation-read", refresh);
     return () => {
       active = false;
+      document.removeEventListener("visibilitychange", refresh);
       window.clearInterval(timer);
       window.removeEventListener("devmatch:conversation-read", refresh);
     };

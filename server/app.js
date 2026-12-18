@@ -56,6 +56,10 @@ function createApp() {
   app.use(express.json({ limit: "512kb" }));
   app.use("/api", (req, res, next) => {
     res.set("Cache-Control", "no-store");
+    if (mongoose.connection.readyState !== 1) {
+      res.set("Retry-After", "5");
+      return res.status(503).json({ message: "The database is reconnecting. Please try again shortly." });
+    }
     if (
       req.body !== undefined &&
       (!req.body || Array.isArray(req.body) || typeof req.body !== "object")

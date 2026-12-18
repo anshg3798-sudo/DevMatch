@@ -15,6 +15,8 @@ const {
 } = require("../middleware/roleMiddleware");
 
 router.get("/", getAllProjects);
+router.get("/student/stats", authMiddleware, isStudent,
+  require("../controllers/projectController").getStudentStats);
 
 router.get(
     "/my-projects",

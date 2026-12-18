@@ -53,3 +53,7 @@ export const getRecruiterStats = async () => {
 
   return response.data;
 };
+export const getStudentStats = async () => {
+  const response = await API.get("/projects/student/stats");
+  return response.data;
+};
