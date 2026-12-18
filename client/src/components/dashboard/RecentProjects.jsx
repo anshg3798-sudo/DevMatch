@@ -6,7 +6,7 @@ export default function RecentProjects() {
     [message, setMessage] = useState("Loading projects...");
   useEffect(() => {
     let active = true;
-    getMyProjects()
+    getMyProjects({ recent: true })
       .then(({ projects }) => {
         if (active) {
           setProjects(projects.slice(0, 3));

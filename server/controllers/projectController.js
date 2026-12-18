@@ -204,12 +204,13 @@ const deleteProject = async (req, res) => {
 };
 const getMyProjects = async (req, res) => {
   try {
-    const projects = await Project.find({
+    const recent = req.query.recent === "true";
+    const query = Project.find({
       createdBy: req.user.id,
-    })
-      .populate("createdBy", "name")
-      .sort({ createdAt: -1 })
-      .lean();
+    }).sort({ createdAt: -1 });
+    if (recent) query.select("title status createdAt").limit(3);
+    else query.populate("createdBy", "name");
+    const projects = await query.lean();
     const counts = await Application.aggregate([
       { $match: { project: { $in: projects.map((p) => p._id) } } },
       { $group: { _id: "$project", count: { $sum: 1 } } },

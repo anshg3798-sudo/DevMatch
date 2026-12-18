@@ -26,7 +26,7 @@ export default function StudentNotifications({ studentId }) {
       if (refreshing || document.hidden) return;
       refreshing = true;
       try {
-        const { applications } = await getMyApplications();
+        const { applications } = await getMyApplications({ decisions: true });
         if (!active) return;
         setDecisions(applications.filter(({ status }) => status === "Accepted" || status === "Rejected")
           .sort((a, b) => new Date(b.decidedAt || b.updatedAt) - new Date(a.decidedAt || a.updatedAt)));

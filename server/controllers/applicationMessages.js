@@ -55,6 +55,27 @@ async function openConversation(req, res) {
   return res.json({ status: thread.status, messages: thread.messages || [], clearedUnread: Boolean(thread[unread]) });
 }
 
+async function unreadCount(req, res) {
+  const { id, role } = req.user;
+  if (!["student", "recruiter"].includes(role)) return res.sendStatus(403);
+  const participant = role === "student" ? { student: new Types.ObjectId(id) } : {
+    project: { $in: await Project.distinct("_id", { createdBy: id }) },
+  };
+  const field = `${role}Unread`;
+  const [result] = await Application.aggregate([
+    { $match: {
+      ...participant,
+      [field]: { $gt: 0 },
+      $or: [{ status: "Accepted" }, { lastMessageAt: { $exists: true } }],
+    } },
+    // Match the conversation list's treatment of deleted projects.
+    { $lookup: { from: Project.collection.name, localField: "project", foreignField: "_id", as: "project" } },
+    { $match: { "project.0": { $exists: true } } },
+    { $group: { _id: null, unread: { $sum: `$${field}` } } },
+  ]);
+  res.set("Cache-Control", "no-store").json({ unread: result?.unread || 0 });
+}
+
 async function sendMessage(req, res) {
   const text = typeof req.body?.text === "string" ? req.body.text.trim() : "";
   if (!text || text.length > 2000) {
@@ -81,4 +102,4 @@ async function sendMessage(req, res) {
   return res.status(201).json({ success: true });
 }
 
-module.exports = { listConversations, openConversation, sendMessage };
+module.exports = { listConversations, unreadCount, openConversation, sendMessage };

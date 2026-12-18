@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { MessageSquare } from "lucide-react";
 import { Link } from "react-router-dom";
-import { listConversations } from "../../services/messageService";
+import { getUnreadCount } from "../../services/messageService";
 
 export default function MessageBadge({ role }) {
   const [unread, setUnread] = useState(0);
@@ -12,8 +12,8 @@ export default function MessageBadge({ role }) {
       if (refreshing || document.hidden) return;
       refreshing = true;
       try {
-        const conversations = await listConversations();
-        if (active) setUnread(conversations.reduce((count, conversation) => count + conversation.unread, 0));
+        const count = await getUnreadCount();
+        if (active) setUnread(count);
       } catch {
         // Keep the last count until the next refresh.
       } finally {

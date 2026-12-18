@@ -285,13 +285,15 @@ res.status(200).json({
 const getMyApplications = async (req, res) => {
   try {
     const studentId = req.user.id;
-
-    const applications = await Application.find({
-      student: studentId,
-    })
+    const decisions = req.query.decisions === "true";
+    const filter = { student: studentId };
+    if (decisions) filter.status = { $in: ["Accepted", "Rejected"] };
+    const query = Application.find(filter);
+    if (decisions) query.select("project status decisionId decidedAt updatedAt");
+    const applications = await query
       .populate(
         "project",
-        "title description requiredSkills createdBy"
+        decisions ? "title" : "title description requiredSkills createdBy"
       )
       .sort({ createdAt: -1 });
 

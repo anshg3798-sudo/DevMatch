@@ -28,8 +28,8 @@ export const applyToProject = async (projectId) => {
   return response.data;
 };
 // Student: get own applications
-export const getMyApplications = async () => {
-  const response = await API.get("/applications/my");
+export const getMyApplications = async ({ decisions = false } = {}) => {
+  const response = await API.get("/applications/my", { params: { decisions } });
 
   return response.data;
 };

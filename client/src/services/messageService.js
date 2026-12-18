@@ -1,5 +1,10 @@
 import API from "../api/axios";
 
+export async function getUnreadCount() {
+  const { data } = await API.get("/applications/conversations/unread");
+  return data.unread;
+}
+
 export async function listConversations() {
   const { data } = await API.get("/applications/conversations");
   return data.conversations;

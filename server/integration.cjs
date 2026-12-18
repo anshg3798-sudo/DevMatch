@@ -74,7 +74,7 @@ async function main() {
     const otp = () => out.at(-1).text.match(/\b\d{6}\b/)[0];
     async function account(name, role) {
       const email = name + "@example.com",
-        input = { email, name, role, password: "Testing123!abcd" };
+        input = { email, name, role, password: "Testing123!abcde" };
       await post("/api/auth/signup/code", 200, null, { email });
       await post("/api/auth/signup", 400, null, input);
       await post("/api/auth/signup", 400, null, { ...input, code: "000000" });
@@ -215,6 +215,15 @@ async function main() {
       (await get(projects + "/my-projects", 200, r)).projects[0].applicantCount,
       1,
     );
+    const recent = await get(projects + "/my-projects?recent=true", 200, r);
+    assert.equal(recent.projects[0]._id, id);
+    assert.equal(recent.projects[0].applicantCount, 1);
+    assert.ok(!("description" in recent.projects[0]));
+    assert.equal((await get(projects + "/my-projects?recent=true", 200, other)).count, 0);
+    await get(projects + "/my-projects?recent=true", 403, s);
+    const studentStats = (await get(projects + "/student/stats", 200, s)).stats;
+    assert.equal(studentStats.applications, 1);
+    assert.equal(studentStats.pending, 1);
     await get(apps + "project/" + id, 403, other);
     const applicants = await get(apps + "project/" + id, 200, r);
     const top = applicants.applications[0];
@@ -232,13 +241,25 @@ async function main() {
     await post(msg, 201, s, { text: "Hi" });
     await post(msg, 404, other, { text: "Hi" });
     await get(apps + "conversations", 200, r);
+    assert.equal((await get(apps + "conversations/unread", 200, r)).unread, 1);
+    assert.equal((await get(apps + "conversations/unread", 200, other)).unread, 0);
+    await get(apps + "conversations/unread", 401);
+    const decisions = (await get(apps + "my?decisions=true", 200, s)).applications;
+    assert.equal(decisions.length, 1);
+    assert.equal(decisions[0].status, "Accepted");
+    assert.equal(decisions[0].project.title, project.title);
+    assert.ok(!("description" in decisions[0].project));
+    assert.ok(!("compatibilityBreakdown" in decisions[0]));
+    await get(apps + "my?decisions=true", 403, r);
     const open = apps + aid + "/conversation/open";
     const thread = await post(open, 200, r);
     assert.equal(thread.messages[0].text, "Hi");
     assert.equal(thread.clearedUnread, true);
     assert.equal((await post(open, 200, r)).clearedUnread, false);
+    assert.equal((await get(apps + "conversations/unread", 200, r)).unread, 0);
     await post(msg, 400, r, { text: " " });
     await post(msg, 201, r, { text: "Welcome" });
+    assert.equal((await get(apps + "conversations/unread", 200, s)).unread, 1);
     const reply = await post(open, 200, s);
     assert.equal(reply.messages.at(-1).senderRole, "recruiter");
     assert.equal(reply.messages.at(-1).text, "Welcome");
@@ -286,7 +307,7 @@ async function main() {
     await post("/api/auth/reset-password", 400, null, { token, password });
     await get(profile, 401, s);
     await get(profile, 401, social);
-    await post("/api/auth/login", 401, null, { email, password: "Testing123!abcd" });
+    await post("/api/auth/login", 401, null, { email, password: "Testing123!abcde" });
     const fresh = await post("/api/auth/login", 200, null, { email, password });
     await get(profile, 200, fresh);
     const expired = crypto.randomBytes(32).toString("base64url");

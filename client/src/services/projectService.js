@@ -8,8 +8,8 @@ export const createProject = async (projectData) => {
 };
 
 // Get projects created by the logged-in recruiter
-export const getMyProjects = async () => {
-  const response = await API.get("/projects/my-projects");
+export const getMyProjects = async ({ recent = false } = {}) => {
+  const response = await API.get("/projects/my-projects", { params: { recent } });
 
   return response.data;
 };
