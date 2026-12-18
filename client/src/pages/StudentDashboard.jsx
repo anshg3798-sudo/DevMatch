@@ -112,7 +112,7 @@ const StudentDashboard = () => {
       {/* Page Heading */}
 
       <div>
-        <h1 className="text-3xl font-bold text-white">
+        <h1 className="text-3xl font-semibold tabular-nums text-white">
           Student Dashboard
         </h1>
 
@@ -134,22 +134,22 @@ const StudentDashboard = () => {
 
       {/* Stats */}
 
-      <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-8 grid overflow-hidden rounded-lg border border-zinc-800 bg-zinc-900/60 sm:grid-cols-2 xl:grid-cols-4">
         {statCards.map((stat) => {
           const Icon = stat.icon;
 
           return (
             <div
               key={stat.title}
-              className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5"
+              className="border-b border-zinc-800 p-5 sm:border-r sm:last:border-r-0"
             >
               <div className="flex items-start justify-between">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-400">
+                <div className="flex h-7 w-7 items-center justify-center text-indigo-400">
                   <Icon size={21} />
                 </div>
               </div>
 
-              <p className="mt-5 text-sm text-zinc-400">
+              <p className="mt-2 text-sm text-zinc-400">
                 {stat.title}
               </p>
 
@@ -161,12 +161,12 @@ const StudentDashboard = () => {
                   />
                 )}
 
-                <p className="text-3xl font-bold text-white">
+                <p className="text-3xl font-semibold tabular-nums text-white">
                   {loading ? "-" : stat.value}
                 </p>
               </div>
 
-              <p className="mt-2 text-xs text-zinc-500">
+              <p className="mt-2 text-xs text-zinc-400">
                 {stat.description}
               </p>
             </div>

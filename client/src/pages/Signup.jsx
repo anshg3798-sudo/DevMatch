@@ -82,13 +82,13 @@ if (
 };
     return (
         <AuthLayout>
-            <div className="w-full max-w-md rounded-2xl border border-zinc-800 bg-zinc-900 p-8">
-                <h1 className="text-3xl font-bold text-white">
-                    Create Account
+            <div className="w-full max-w-md rounded-lg border border-zinc-800 bg-zinc-900 p-5 sm:p-8">
+                <h1 className="text-2xl font-semibold tracking-tight text-white">
+                    Create an account
                 </h1>
 
                 <p className="mt-2 text-zinc-400">
-                    Start finding your perfect development team.
+                    Choose an account type to get started.
                 </p>
 
                 <form 
@@ -178,7 +178,7 @@ if (
     disabled={loading}
     className="w-full rounded-lg bg-indigo-600 py-3 font-semibold text-white transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-50"
 >
-    {loading ? "Creating Account..." : "Create Account"}
+    {loading ? "Creating Account..." : "Create an account"}
 </button>
                 </form>
 
